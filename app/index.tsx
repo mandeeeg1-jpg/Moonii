@@ -30,6 +30,8 @@ import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
 import BrandLockup from "@/components/BrandLockup";
 import PhaseCheckin from "@/components/PhaseCheckin";
+import { beta } from "@/lib/betaLabels";
+import { COMMUNITY_ARTWORK } from "@/lib/iconRegistry";
 import { dueCheckin } from "@/lib/cycleHistory";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
@@ -1001,10 +1003,10 @@ export default function HomeScreen() {
 
         <AnimatedCard delay={280}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.soft, borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
-            <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
+            <Image source={COMMUNITY_ARTWORK} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.dark, fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: theme.ink, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, publishedArticles().length ? "articles_intro" : "articles_coming_soon")}</Text>
+              <Text style={{ color: theme.ink, fontFamily: FONT_BODY, fontSize: 12 }}>{beta(settings.language, "articlesComingSoon")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>

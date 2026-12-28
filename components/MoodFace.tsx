@@ -1,9 +1,22 @@
 import React from "react";
+import { Image } from "react-native";
 import Svg, { Circle, Path, Line } from "react-native-svg";
+import { MOOD_ICONS, KEEP_OWN_COLOURS } from "@/lib/iconRegistry";
 
 type Props = { mood: string; size?: number; color?: string };
 
+/** Mood icon. Drawn from assets/icons/moods/<mood>.png so Trez's new icons
+ * drop in by replacing the files (see lib/iconRegistry.ts). */
 export default function MoodFace({ mood, size = 28, color = "#2E1A24" }: Props) {
+  const file = MOOD_ICONS[mood];
+  if (file) {
+    const tint = KEEP_OWN_COLOURS.includes(`mood:${mood}`) ? undefined : color;
+    return <Image source={file} style={{ width: size, height: size, tintColor: tint }} resizeMode="contain" />;
+  }
+  return <MoodFaceSvg mood={mood} size={size} color={color} />;
+}
+
+function MoodFaceSvg({ mood, size = 28, color = "#2E1A24" }: Props) {
   const s = size;
   const c = color;
   const sw = 1.6;

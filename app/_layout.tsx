@@ -44,6 +44,8 @@ import { CycleProvider, useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { FONT_MEDIUM, SCRIPT_FONT_FAMILIES } from "@/lib/fonts";
 import { useIsDesktop, DESKTOP_MAX_WIDTH } from "@/lib/layout";
+import { Image } from "react-native";
+import { NAV_ICONS, KEEP_OWN_COLOURS } from "@/lib/iconRegistry";
 
 function AppTabs() {
   const { settings, hasOnboarded, currentPhase } = useCycle();
@@ -96,6 +98,12 @@ function AppTabs() {
           marginTop: 1,
         },
         tabBarIcon: ({ color, size }) => {
+          // Tab icons come from assets/icons/nav/<tab>.png (drop-in files).
+          const file = NAV_ICONS[route.name];
+          if (file) {
+            const tint = KEEP_OWN_COLOURS.includes(`nav:${route.name === "index" ? "home" : route.name}`) ? undefined : color;
+            return <Image source={file} style={{ width: size, height: size, tintColor: tint }} resizeMode="contain" />;
+          }
           const icons: Record<string, keyof typeof Feather.glyphMap> = {
             index: "home",
             cycle: "calendar",
