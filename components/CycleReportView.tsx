@@ -1,4 +1,5 @@
 import React from "react";
+import BrandMark from "@/components/BrandMark";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import Svg, { Circle } from "react-native-svg";
@@ -21,8 +22,7 @@ const ORDER: PhaseName[] = ["menstrual", "follicular", "ovulatory", "luteal"];
 export function coverColours(report: CycleReport) {
   const month = Number(report.start.slice(5, 7)) - 1;
   const main = ORDER[month % 4];
-  const others = ORDER.filter((p) => p !== main);
-  return { background: PHASE_THEME[main].accent, circles: others.map((p) => PHASE_THEME[p].soft) };
+  return { background: PHASE_THEME[main].accent };
 }
 
 function fmt(iso: string, language: string, opts: Intl.DateTimeFormatOptions) {
@@ -42,17 +42,9 @@ export function dateRange(report: CycleReport, language: string) {
   return `${fmt(report.start, language, { day: "numeric", month: "short" })} – ${fmt(report.end, language, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-export function Circles({ size, fills, stroke = BASE_THEME.dark }: { size: number; fills: string[]; stroke?: string }) {
-  // Same three-circle mark as the app header (BrandLockup), filled.
-  const r = size * 0.27, sw = Math.max(2, size * 0.035);
-  return (
-    <View pointerEvents="none"><Svg width={size} height={size * 0.92} viewBox={`0 0 ${size} ${size * 0.92}`}>
-      <Circle cx={size * 0.5} cy={size * 0.3} r={r} fill={fills[0]} stroke={stroke} strokeWidth={sw} />
-      <Circle cx={size * 0.3} cy={size * 0.62} r={r} fill={fills[1]} stroke={stroke} strokeWidth={sw} />
-      <Circle cx={size * 0.7} cy={size * 0.62} r={r} fill={fills[2]} stroke={stroke} strokeWidth={sw} />
-      <Circle cx={size * 0.5} cy={size * 0.3} r={r} fill="none" stroke={stroke} strokeWidth={sw} />
-    </Svg></View>
-  );
+export function Circles({ size, color = BASE_THEME.dark }: { size: number; color?: string }) {
+  // The approved moonii mark (same as the app header), outline only.
+  return <BrandMark size={size} color={color} />;
 }
 
 export default function CycleReportView({ report, previous, language, onClose, onAllReports }: {
@@ -81,7 +73,7 @@ export default function CycleReportView({ report, previous, language, onClose, o
           <Pressable accessibilityRole="button" accessibilityLabel={beta(language, "close")} onPress={onClose} testID="report-close"><Feather name="x" size={22} color={BASE_THEME.dark} /></Pressable>
         </View>
         <Text style={[styles.wordmark, ta]}>moonii</Text>
-        <View style={{ alignItems: "center", marginVertical: 10 }}><Circles size={300} fills={colours.circles} /></View>
+        <View style={{ alignItems: "center", marginVertical: 10 }}><Circles size={280} /></View>
         <Text style={[styles.coverTitle, ta]}>{beta(language, "reportCoverTitle", { month })}</Text>
         <Text style={[styles.coverBody, ta]}>{beta(language, "reportCoverBody", { days: report.length.toLocaleString(language) })}</Text>
       </View>
