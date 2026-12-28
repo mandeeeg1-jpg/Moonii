@@ -42,9 +42,9 @@ export function dateRange(report: CycleReport, language: string) {
   return `${fmt(report.start, language, { day: "numeric", month: "short" })} – ${fmt(report.end, language, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-export function Circles({ size, color = BASE_THEME.dark }: { size: number; color?: string }) {
-  // The approved moonii mark (same as the app header), outline only.
-  return <BrandMark size={size} color={color} />;
+export function Circles({ size }: { size: number }) {
+  // The approved moonii logo; on the phase-coloured cover it sits on a cream circle (brand deck).
+  return <BrandMark size={size} onColour />;
 }
 
 export default function CycleReportView({ report, previous, language, onClose, onAllReports }: {
@@ -73,7 +73,7 @@ export default function CycleReportView({ report, previous, language, onClose, o
           <Pressable accessibilityRole="button" accessibilityLabel={beta(language, "close")} onPress={onClose} testID="report-close"><Feather name="x" size={22} color={BASE_THEME.dark} /></Pressable>
         </View>
         <Text style={[styles.wordmark, ta]}>moonii</Text>
-        <View style={{ alignItems: "center", marginVertical: 10 }}><Circles size={280} /></View>
+        <View style={{ alignItems: "center", marginVertical: 10 }}><Circles size={190} /></View>
         <Text style={[styles.coverTitle, ta]}>{beta(language, "reportCoverTitle", { month })}</Text>
         <Text style={[styles.coverBody, ta]}>{beta(language, "reportCoverBody", { days: report.length.toLocaleString(language) })}</Text>
       </View>

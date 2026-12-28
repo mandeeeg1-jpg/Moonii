@@ -22,7 +22,7 @@ export default function ReportCovers({ reports, language, onOpen, cardColor }: {
             return (
               <Pressable key={r.start} testID={`report-cover-${r.start}`} accessibilityRole="button" accessibilityLabel={`${beta(language, "openReport")} · ${dateRange(r, language)}`} onPress={() => onOpen(r.start)} style={({ pressed }) => [styles.cover, { backgroundColor: c.background, opacity: pressed ? 0.85 : 1 }]}>
                 <Text style={styles.coverWord}>moonii</Text>
-                <View style={{ alignItems: "center", marginVertical: 6 }}><Circles size={92} /></View>
+                <View style={{ alignItems: "center", marginVertical: 6 }}><Circles size={64} /></View>
                 <Text style={styles.coverDates}>{dateRange(r, language)}</Text>
                 <Text style={styles.coverDays}>{`${r.length.toLocaleString(language)} ${beta(language, "daysWord")}`}</Text>
               </Pressable>

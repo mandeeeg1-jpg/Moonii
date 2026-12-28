@@ -1,24 +1,25 @@
 import React from "react";
-import Svg, { Circle } from "react-native-svg";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 
 /**
- * The moonii mark: three interlocking outline circles (Movement, Mind,
- * Nourishment). Geometry and outline weight copied exactly from the approved
- * design (moonii-v6 HTML, top bar): viewBox 84 × 84, circles at (42, 27),
- * (29, 51) and (55, 51), radius 16, stroke 5, no fill. The colour is the
- * caller's (the app uses the phase's dark colour, as the design does).
+ * The moonii logo: peach, green and lilac circles that overlap, with dark
+ * outlines. This is the approved file from the moonii brand deck (Version 1,
+ * December 2026, "Three circles, one moonii"), used as it is: never redrawn,
+ * recoloured, stretched or faded. On a dark or strong colour it sits on a
+ * cream circle, as the deck asks.
  */
-export const MARK = { viewBox: 84, r: 16, stroke: 5, circles: [[42, 27], [29, 51], [55, 51]] as const };
+export const LOGO = require("../assets/brand/moonii-logo.png"); // 800 × 760
+const RATIO = 760 / 800;
+const CREAM = "#FBF3E3"; // brand deck "Cream"
 
-export default function BrandMark({ size, color }: { size: number; color: string }) {
+export default function BrandMark({ size, onColour = false }: { size: number; color?: string; onColour?: boolean }) {
+  const img = <Image source={LOGO} style={{ width: size, height: size * RATIO }} resizeMode="contain" accessibilityIgnoresInvertColors />;
+  if (!onColour) return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{img}</View>;
+  const disc = size * 1.45;
   return (
-    <View pointerEvents="none" style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width={size} height={size} viewBox={`0 0 ${MARK.viewBox} ${MARK.viewBox}`}>
-        {MARK.circles.map(([cx, cy]) => (
-          <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={MARK.r} fill="none" stroke={color} strokeWidth={MARK.stroke} />
-        ))}
-      </Svg>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={{ width: disc, height: disc, borderRadius: disc / 2, backgroundColor: CREAM, alignItems: "center", justifyContent: "center" }}>
+      {img}
     </View>
   );
 }
