@@ -46,6 +46,7 @@ import { FONT_MEDIUM, SCRIPT_FONT_FAMILIES } from "@/lib/fonts";
 import { useIsDesktop, DESKTOP_MAX_WIDTH } from "@/lib/layout";
 import { Image } from "react-native";
 import { NAV_ICONS, KEEP_OWN_COLOURS } from "@/lib/iconRegistry";
+import ConsentGate from "@/components/ConsentGate";
 import InstallPrompt from "@/components/InstallPrompt";
 import { registerServiceWorker } from "@/lib/pwa";
 
@@ -136,8 +137,11 @@ function AppTabs() {
       <Tabs.Screen name="welcome" options={{ href: null }} />
       <Tabs.Screen name="report" options={{ href: null }} />
       <Tabs.Screen name="notifications" options={{ href: null }} />
+      <Tabs.Screen name="privacy" options={{ href: null }} />
+      <Tabs.Screen name="tester-agreement" options={{ href: null }} />
       <Tabs.Screen name="auth-callback" options={{ href: null }} />
     </Tabs>
+    <ConsentGate />
     </>
   );
 }

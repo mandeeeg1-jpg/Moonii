@@ -11,6 +11,8 @@ import { FONT_HEADING } from "@/lib/fonts";
 import { authRedirectUrl, rememberAuthLanguage, appleAuthEnabled } from "@/lib/authRedirect";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { Feather } from "@expo/vector-icons";
+import ConsentBoxes from "@/components/ConsentBoxes";
+import { NO_TICKS, allTicked, readPending, recordFor, savePending, type ConsentTicks } from "@/lib/consent";
 
 export default function AuthLanding({initialMode="signup",languageOverride}: {initialMode?:"signup"|"login";languageOverride?:string}={}) {
   const { settings } = useCycle();
@@ -28,6 +30,12 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
   const [pendingEmail, setPendingEmail] = useState("");
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  // Beta v1: three separate, unticked, required consent boxes for new accounts.
+  const [ticks, setTicks] = useState<ConsentTicks>(NO_TICKS);
+  const [consentError, setConsentError] = useState(false);
+  useEffect(() => { void readPending().then((r) => { if (r) setTicks({ over18: true, healthData: true, policyAndAgreement: true }); }); }, []);
+  const changeTicks = (next: ConsentTicks) => { setTicks(next); if (allTicked(next)) setConsentError(false); void savePending(next); };
+  const consentMissing = () => { if (allTicked(ticks)) return false; setConsentError(true); return true; };
 
   // 60s cooldown after a successful resend so the button can't spam mail.
   useEffect(() => {
@@ -99,6 +107,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
       setError(t("authEmailInvalid"));
       return;
     }
+    if (mode === "signup" && consentMissing()) return;
     if (mode === "signup" ? password.length < 8 : password.length === 0) {
       setError(t("authPasswordShort"));
       return;
@@ -111,7 +120,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     try {
       if (mode === "signup") {
         await rememberAuthLanguage(language);
-        const { data, error: signUpError } = await supabase.auth.signUp({ email: trimmed, password,options:{emailRedirectTo:authRedirectUrl()} });
+        const { data, error: signUpError } = await supabase.auth.signUp({ email: trimmed, password,options:{emailRedirectTo:authRedirectUrl(),data:{moonii_consent:recordFor(ticks)}} });
         if (signUpError) {
           const msg = signUpError.message.toLowerCase();
           if (msg.includes("already registered") || msg.includes("already exists")) {
@@ -174,6 +183,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
 
   async function continueWithProvider(provider:"google"|"apple") {
     if (loading) return;
+    if (mode === "signup" && consentMissing()) return;
     if (!isSupabaseConfigured || !supabase) {
       setError(t("authTempUnavailable"));
       return;
@@ -244,7 +254,9 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
+        {mode === "signup" ? <ConsentBoxes ticks={ticks} onChange={changeTicks} showError={consentError} /> : null}
+
+        <TouchableOpacity testID="auth-submit" style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
           {loading ? <ActivityIndicator color={BASE_THEME.dark} /> : null}
           <Text style={[styles.buttonText, rtl && styles.rtlDir]}>{loading ? t("authConnecting") : mode === "signup" ? t("authButtonCreate") : t("authButtonSignIn")}</Text>
         </TouchableOpacity>
