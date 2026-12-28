@@ -13,7 +13,7 @@ import { translate, isRTL } from "@/lib/i18n";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 import { defaultNotificationPrefs, PILLARS, type NotificationPrefs, type PillarReminder } from "@/lib/betaExtras";
-import { disablePush, enablePush, preflightStatus, type PushStatus } from "@/lib/notifications";
+import { disablePush, enablePush, preflightStatus, sendTestReminder, type PushStatus } from "@/lib/notifications";
 import type { Pillar } from "@/data/tipLibrary";
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -31,6 +31,7 @@ export default function NotificationsScreen() {
   const { ready, hasOnboarded, settings, currentPhase, currentUserId, extras, updateExtras } = useCycle();
   const [asking, setAsking] = useState(false);
   const [status, setStatus] = useState<PushStatus>("off");
+  const [testNote, setTestNote] = useState<"" | "notifTestSent" | "notifTestFailed">("");
   useEffect(() => { setStatus(preflightStatus()); }, []);
 
   if (!ready) return <LoadingState language={settings?.language} />;
@@ -64,7 +65,7 @@ export default function NotificationsScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 48 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]}>
       <View style={[styles.top, rtl && styles.rowRtl]}>
         <BrandLockup />
-        <Pressable accessibilityRole="button" accessibilityLabel={beta(lang, "close")} onPress={() => router.back()} style={[styles.close, { backgroundColor: theme.soft }]} testID="notif-close"><Feather name="x" size={18} color={theme.ink} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={beta(lang, "close")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={[styles.close, { backgroundColor: theme.soft }]} testID="notif-close"><Feather name="x" size={18} color={theme.ink} /></Pressable>
       </View>
       <Text style={[styles.heading, rtl && styles.rtl]}>{beta(lang, "notifTitle")}</Text>
       <Text style={[styles.body, { marginBottom: 16 }, rtl && styles.rtl]}>{beta(lang, "notifIntro")}</Text>
@@ -83,6 +84,12 @@ export default function NotificationsScreen() {
             </View>
           </View>
         ) : null}
+        {prefs.enabled && status !== "needs-install" && status !== "denied" && status !== "unsupported" ? (
+          <Pressable testID="notif-test" accessibilityRole="button" onPress={async () => { try { const n = await sendTestReminder(); setTestNote(n > 0 ? "notifTestSent" : "notifTestFailed"); } catch { setTestNote("notifTestFailed"); } }} style={[styles.secondary, { borderColor: theme.soft, marginTop: 14, flex: 0 }]}>
+            <Text style={[styles.secondaryText, { color: theme.ink }]}>{beta(lang, "notifTest")}</Text>
+          </Pressable>
+        ) : null}
+        {testNote ? <Text testID="notif-test-note" style={[styles.hint, { marginTop: 8 }, rtl && styles.rtl]}>{beta(lang, testNote)}</Text> : null}
         {notice ? <Text testID="notif-notice" style={[styles.notice, { backgroundColor: theme.pill }, rtl && styles.rtl]}>{beta(lang, notice)}</Text> : null}
       </View>
 

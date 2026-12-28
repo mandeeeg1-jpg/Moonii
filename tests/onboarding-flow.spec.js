@@ -174,3 +174,26 @@ test('Invalid date rejected on Next (31/02/2026)', async ({ page }) => {
 
   console.log('Console errors:', errors.length > 0 ? errors.join('\n') : 'None');
 });
+
+// Beta v1: choosing reminders in the last step opens Notification settings at the end.
+test('Reminders "Yes" at sign-up opens Notification settings', async ({ page }) => {
+  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const dateInput = page.locator('input[placeholder="DD/MM/YYYY"]').first();
+  await dateInput.waitFor({ state: 'visible', timeout: 10000 });
+  await dateInput.click();
+  for (const d of '07122026') await dateInput.type(d, { delay: 30 });
+  await page.locator('text=Continue').first().click();
+  for (const pick of ['Managing symptoms', 'Endometriosis', 'Vegetarian', '18–24']) {
+    await page.waitForTimeout(400);
+    await page.locator(`text=${pick}`).first().click();
+    await page.locator('text=Continue').first().click();
+  }
+  await page.waitForTimeout(400);
+  await page.locator('input[placeholder*="India"]').first().fill('India');
+  await page.locator('text=Continue').first().click();
+  await page.waitForTimeout(400);
+  await page.locator('text=Yes, remind me').first().click();
+  await page.locator('text=Finish').first().click();
+  await page.getByTestId('onboarding-set-up-reminders').click({ timeout: 10000 });
+  await expect(page.getByTestId('notif-master')).toBeVisible({ timeout: 15000 });
+});

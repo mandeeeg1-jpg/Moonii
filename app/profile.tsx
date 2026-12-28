@@ -15,6 +15,7 @@ import { daysUnit } from "@/lib/plural";
 import { formatDateInput, validateDateInput } from "@/lib/dateValidation";
 import { onboardingText } from "@/lib/onboardingI18n";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
+import { beta } from "@/lib/betaLabels";
 
 // Stored as ISO (YYYY-MM-DD); displayed the way the app asks for dates
 // everywhere else — DD/MM/YYYY.
@@ -27,7 +28,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
   const router = useRouter();
-  const { currentPhase, ready, hasOnboarded, settings, updateSettings, signOut, exportData, deleteAccount } = useCycle();
+  const { currentPhase, ready, hasOnboarded, settings, updateSettings, signOut, exportData, deleteAccount, extras } = useCycle();
   const [exportNote,setExportNote]=useState("");
   const [deleting,setDeleting]=useState(false);
   const [confirmText,setConfirmText]=useState("");
@@ -95,10 +96,11 @@ export default function ProfileScreen() {
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
         <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
       </TouchableOpacity>
-      <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
+      <TouchableOpacity testID="profile-notifications" accessibilityRole="button" style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={()=>router.push("/notifications")}>
         <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="bell" size={17} color={PHASE_THEME[currentPhase].ink}/></View>
-        <View style={styles.rowText}><Text style={styles.rowTitle}>{c("reminderPreference")}</Text><Text style={styles.rowValue}>{c("reminderBody")}</Text></View>
-        <Text style={styles.rowValue}>{c(settings.notificationsEnabled?"enabled":"disabled")}</Text>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{beta(settings.language,"profileNotifications")}</Text><Text style={styles.rowValue}>{beta(settings.language,"profileNotificationsBody")}</Text></View>
+        <Text style={styles.rowValue}>{beta(settings.language,extras.notifications?.enabled?"on":"off")}</Text>
+        <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
       </TouchableOpacity>
       {error && !editing?<Text accessibilityRole="alert" style={styles.rowValue}>{error}</Text>:null}
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
@@ -110,7 +112,7 @@ export default function ProfileScreen() {
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
         <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
-      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
+      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text><TouchableOpacity testID="profile-privacy-policy" accessibilityRole="link" onPress={()=>router.push({pathname:"/privacy",params:{from:"/profile"}})} style={{paddingTop:12}}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink},rtl&&{textAlign:"right"}]}>{beta(settings.language,"privacyPolicy")} ›</Text></TouchableOpacity><TouchableOpacity testID="profile-tester-agreement" accessibilityRole="link" onPress={()=>router.push({pathname:"/tester-agreement",params:{from:"/profile"}})} style={{paddingTop:10}}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink},rtl&&{textAlign:"right"}]}>{beta(settings.language,"testerAgreement")} ›</Text></TouchableOpacity></View>
       <TouchableOpacity testID="export-data" accessibilityRole="button" style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={async()=>{
         // B8 data export: a JSON copy of this account's Moonii data.
         const json=JSON.stringify(exportData(),null,2);

@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import Onboarding from "@/components/Onboarding";
 import AuthLanding from "@/components/AuthLanding";
+import { beta } from "@/lib/betaLabels";
 import { useCycle } from "@/context/CycleContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { translate, LANGUAGES } from "@/lib/i18n";
@@ -19,6 +20,7 @@ export default function OnboardingScreen() {
   const t = (key: string) => translate(language, key);
   const [restoring, setRestoring] = useState(restore);
   const [completed, setCompleted] = useState(false);
+  const [wantsReminders, setWantsReminders] = useState(false);
   const enteredQuestionnaire=useRef(false);
 
   // The questionnaire is gated on a real Supabase session, never on a URL
@@ -96,9 +98,20 @@ export default function OnboardingScreen() {
         <View style={styles.content}>
           <Text style={styles.title}>{t("completionTitle")}</Text>
           <Text style={styles.body}>{t("completionBody")}</Text>
-          <TouchableOpacity style={styles.button} onPress={() => router.replace("/")}>
-            <Text style={styles.buttonText}>{t("completionButton")}</Text>
-          </TouchableOpacity>
+          {wantsReminders ? (
+            <>
+              <TouchableOpacity testID="onboarding-set-up-reminders" style={styles.button} onPress={() => router.replace("/notifications")}>
+                <Text style={styles.buttonText}>{beta(language, "setUpReminders")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => router.replace("/")} style={{ paddingVertical: 14 }}>
+                <Text style={[styles.body, { marginBottom: 0 }]}>{beta(language, "later")}</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <TouchableOpacity style={styles.button} onPress={() => router.replace("/")}>
+              <Text style={styles.buttonText}>{t("completionButton")}</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     );
@@ -127,6 +140,7 @@ export default function OnboardingScreen() {
           notificationsEnabled: data.notificationsEnabled,
           language,
         });
+        setWantsReminders(!!data.notificationsEnabled);
         setCompleted(true);
       }}
     />

@@ -19,6 +19,7 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { LANGUAGES, isRTL } from "@/lib/i18n";
 import { formatDateInput, parseDateInput, validateDateInput } from "@/lib/dateValidation";
 import { onboardingText as ot } from "@/lib/onboardingI18n";
+import { beta } from "@/lib/betaLabels";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 
 const ACCENT = BASE_THEME.accent;
@@ -656,7 +657,7 @@ export default function Onboarding({
             <StepShell
               rtl={rtl}
               title={t("notificationsTitle")}
-              subtitle={completionLabel(language,"reminderBody")}
+              subtitle={beta(language,"onboardReminderBody")}
             >
               <TouchableOpacity
                 onPress={() => update("notificationsEnabled", true)}

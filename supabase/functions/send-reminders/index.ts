@@ -6,10 +6,15 @@
 // today. Settings come from user_onboarding.responses.betaExtras.notifications
 // (written by the app's Notification settings screen).
 //
-// Secrets to set (Supabase → Edge Functions → Secrets):
-//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (e.g. mailto:hello@…),
-//   CRON_SECRET (any long random string; the cron job sends it).
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// No secrets to set. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided
+// by Supabase itself. The notification (VAPID) keys are created here on the
+// first run and kept in public.push_config, which only this service can read.
+//
+// Two ways in:
+//   - the every-15-minutes schedule (no body): sends whatever is due. Calling
+//     it extra times is harmless: notification_log stops any repeat.
+//   - {"test": true} from the app, with the signed-in tester's own token:
+//     sends one test reminder to that tester's own phones, at most once a minute.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -33,10 +38,13 @@ const HELPED_TIME = "09:00";   // helped-tip reminder: first day of the phase
 const HEADSUP_TIME = "18:00";  // phase heads-up
 const WEEKLY_DAY = 1;          // weekly pillar reminders go out on Mondays
 const PHASE_NAME: Record<Phase, string> = { menstrual: "menstrual", follicular: "follicular", ovulatory: "ovulatory", luteal: "luteal" };
-// Second line of the heads-up, per phase. Only the follicular line has been
-// written by Mandeep so far; the others send the first sentence alone.
+// Second line of the heads-up, per phase. Follicular is Mandeep's line; the
+// other three are Draft A from the build report, used until she changes them.
 const HEADSUP_EXTRA: Partial<Record<Phase, string>> = {
   follicular: "This is a good time to book that class for next week.",
+  menstrual: "This is a good time to stock up on ginger tea and keep a few evenings clear.",
+  ovulatory: "This is a good time to plan the catch-up or presentation you want to shine at.",
+  luteal: "This is a good time to batch-cook a few warm meals for the week ahead.",
 };
 
 // ---- cycle maths (same rules as lib/cycleCalendar.ts in the app) ----
@@ -65,10 +73,48 @@ const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const due = (time: string, nowMin: number) => nowMin >= toMin(time) && nowMin < toMin(time) + WINDOW_MIN;
 const addDays = (iso: string, n: number) => new Date((civil(iso) + n) * DAY).toISOString().slice(0, 10);
 
+const SUBJECT = "mailto:mandeeeg1@gmail.com"; // the moonii contact address in the Privacy Policy
+
+// deno-lint-ignore no-explicit-any
+type Db = any;
+async function vapidKeys(db: Db): Promise<{ publicKey: string; privateKey: string }> {
+  const read = async () => (await db.from("push_config").select("vapid_public,vapid_private").eq("id", 1).maybeSingle()).data;
+  let row = await read();
+  if (!row) {
+    const k = webpush.generateVAPIDKeys();
+    await db.from("push_config").insert({ id: 1, vapid_public: k.publicKey, vapid_private: k.privateKey }); // a race keeps the first
+    row = await read();
+  }
+  return { publicKey: row!.vapid_public, privateKey: row!.vapid_private };
+}
+
 Deno.serve(async (req) => {
-  if (req.headers.get("authorization") !== `Bearer ${Deno.env.get("CRON_SECRET")}`) return new Response("forbidden", { status: 403 });
-  webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT")!, Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const keys = await vapidKeys(db);
+  webpush.setVapidDetails(SUBJECT, keys.publicKey, keys.privateKey);
+
+  // Test reminder for the signed-in tester (button in Notification settings).
+  const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  if (body?.test) {
+    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: who } = await db.auth.getUser(token);
+    if (!who?.user) return new Response("sign in first", { status: 401 });
+    const minute = new Date().toISOString().slice(0, 16);
+    const { error: again } = await db.from("notification_log").insert({ user_id: who.user.id, kind: `test ${minute}`, local_date: minute.slice(0, 10) });
+    if (again) return Response.json({ sent: 0, note: "one test a minute" });
+    const { data: mine } = await db.from("push_subscriptions").select("id,endpoint,p256dh,auth").eq("user_id", who.user.id);
+    let n = 0;
+    for (const s of mine ?? []) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: "moonii", body: "This is your test reminder. Notifications are working.", tag: "test", url: "/" }));
+        n++;
+      } catch (e) {
+        const code = (e as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("id", s.id);
+      }
+    }
+    return Response.json({ sent: n });
+  }
 
   const { data: subs, error } = await db.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth");
   if (error) return new Response(error.message, { status: 500 });

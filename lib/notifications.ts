@@ -6,7 +6,15 @@ import { Platform } from "react-native";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { installPlatform, isInstalled, registerServiceWorker } from "@/lib/pwa";
 
-const VAPID_PUBLIC_KEY = process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY ?? "";
+// The public notification key. The reminder service creates the key pair
+// itself and keeps it in the database; the app reads only the public half.
+async function publicKey(): Promise<string> {
+  const fromEnv = process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY ?? "";
+  if (fromEnv) return fromEnv;
+  if (!isSupabaseConfigured || !supabase) return "";
+  const { data } = await supabase.rpc("get_push_public_key");
+  return typeof data === "string" ? data : "";
+}
 
 export type PushStatus =
   | "on"            // permission granted and this phone is subscribed
@@ -44,10 +52,11 @@ export async function enablePush(userId: string | null): Promise<PushStatus> {
   if (pre !== "off") return pre;
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "off";
-  if (!VAPID_PUBLIC_KEY) return "not-configured";
+  const key = await publicKey().catch(() => "");
+  if (!key) return "not-configured";
   const reg = (await registerServiceWorker()) ?? (await navigator.serviceWorker.ready);
   const existing = await reg.pushManager.getSubscription();
-  const sub = existing ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) }));
+  const sub = existing ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) }));
   const json = sub.toJSON() as { endpoint: string; keys?: { p256dh?: string; auth?: string } };
   if (userId && isSupabaseConfigured && supabase) {
     await supabase.from("push_subscriptions").upsert(
@@ -67,4 +76,12 @@ export async function disablePush(): Promise<void> {
   const endpoint = sub.endpoint;
   await sub.unsubscribe().catch(() => {});
   if (isSupabaseConfigured && supabase) await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+}
+
+/** Ask the reminder service to send one test reminder to this tester's phones. */
+export async function sendTestReminder(): Promise<number> {
+  if (!isSupabaseConfigured || !supabase) return 0;
+  const { data, error } = await supabase.functions.invoke("send-reminders", { body: { test: true } });
+  if (error) throw error;
+  return typeof data?.sent === "number" ? data.sent : 0;
 }

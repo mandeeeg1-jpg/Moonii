@@ -41,7 +41,30 @@ create table if not exists public.notification_log (
 alter table public.notification_log enable row level security;
 -- No policies for authenticated users: the app never reads or writes this.
 
--- 3. Beta check: who is logging and who is not. One row per tester.
+-- 3. The notification keys (VAPID). The reminder service creates them itself
+--    on its first run and keeps them here, so nobody ever copies or sends a
+--    key. Only the service (service role) can read this table. The app reads
+--    the PUBLIC key through get_push_public_key().
+create table if not exists public.push_config (
+  id int primary key default 1 check (id = 1),
+  vapid_public text not null,
+  vapid_private text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_config enable row level security;
+revoke all on public.push_config from anon, authenticated;
+
+create or replace function public.get_push_public_key()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$ select vapid_public from public.push_config where id = 1 $$;
+revoke all on function public.get_push_public_key() from public;
+grant execute on function public.get_push_public_key() to anon, authenticated;
+
+-- 4. Beta check: who is logging and who is not. One row per tester.
 --    Not granted to app users. Read it in the Supabase SQL editor:
 --      select * from public.beta_logging_activity order by last_log_date desc nulls last;
 create or replace view public.beta_logging_activity as
