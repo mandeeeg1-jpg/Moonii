@@ -46,6 +46,8 @@ import { FONT_MEDIUM, SCRIPT_FONT_FAMILIES } from "@/lib/fonts";
 import { useIsDesktop, DESKTOP_MAX_WIDTH } from "@/lib/layout";
 import { Image } from "react-native";
 import { NAV_ICONS, KEEP_OWN_COLOURS } from "@/lib/iconRegistry";
+import InstallPrompt from "@/components/InstallPrompt";
+import { registerServiceWorker } from "@/lib/pwa";
 
 function AppTabs() {
   const { settings, hasOnboarded, currentPhase } = useCycle();
@@ -68,7 +70,12 @@ function AppTabs() {
     }
   }, [settings.language]);
 
+  // Beta v1: register the service worker (install + notifications).
+  useEffect(() => { void registerServiceWorker(); }, []);
+
   return (
+    <>
+    <InstallPrompt language={settings.language} />
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
@@ -130,6 +137,7 @@ function AppTabs() {
       <Tabs.Screen name="report" options={{ href: null }} />
       <Tabs.Screen name="auth-callback" options={{ href: null }} />
     </Tabs>
+    </>
   );
 }
 

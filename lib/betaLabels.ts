@@ -51,6 +51,19 @@ const en = {
   deleteEntry: "Delete",
   futureDay: "This day is still to come.",
   close: "Close",
+  // Install as an app
+  installTitle: "Get moonii on your phone",
+  installBody: "moonii is made to live on your home screen, like any other app. It takes less than a minute.",
+  installIosStep1: "Tap the Share button at the bottom of Safari (the square with an arrow pointing up). On newer iPhones, tap ••• first, then Share.",
+  installIosStep2: "Scroll down and tap Add to Home Screen.",
+  installIosStep3: "Check the name says moonii, then tap Add.",
+  installIosNotSafari: "On iPhone this only works in Safari. Copy this page’s link, open Safari, paste it, then follow these steps.",
+  installAndroidButton: "Install moonii",
+  installAndroidStep1: "Tap the menu ⋮ at the top right of Chrome.",
+  installAndroidStep2: "Tap Install app (on some phones it says Add to Home screen).",
+  installAndroidStep3: "Tap Install.",
+  installAfter: "Then open moonii from the new icon on your home screen and sign in.",
+  notNow: "Not now",
 } as const;
 
 export type BetaLabel = keyof typeof en;
