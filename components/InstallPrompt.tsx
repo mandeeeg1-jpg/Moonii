@@ -32,6 +32,7 @@ export default function InstallPrompt({ language, enabled = true }: { language: 
   const platform = installPlatform();
   const [visible, setVisible] = useState(false);
   const [canPrompt, setCanPrompt] = useState(canPromptInstall());
+  const [showSteps, setShowSteps] = useState(false);
 
   useEffect(() => {
     if (Platform.OS !== "web" || !enabled) { setVisible(false); return; }
@@ -55,25 +56,39 @@ export default function InstallPrompt({ language, enabled = true }: { language: 
     <View pointerEvents="box-none" style={styles.backdrop}>
         <View testID="install-prompt" style={styles.sheet}>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Image source={{ uri: "/icons/icon-192.png" }} style={styles.icon} />
-            <Text style={styles.title}>{beta(language, "installTitle")}</Text>
-            <Text style={styles.body}>{beta(language, "installBody")}</Text>
-            {platform === "ios" && !isIosSafari() ? <Text testID="install-not-safari" style={[styles.body, styles.warn]}>{beta(language, "installIosNotSafari")}</Text> : null}
-            {platform === "android" && canPrompt ? (
-              <Pressable testID="install-android-button" accessibilityRole="button" onPress={async () => { if (await promptInstall()) setVisible(false); }} style={styles.primary}>
-                <Text style={styles.primaryText}>{beta(language, "installAndroidButton")}</Text>
-              </Pressable>
-            ) : null}
-            {steps.map((key, i) => (
-              <View key={key} style={styles.step}>
-                <View style={styles.num}><Text style={styles.numText}>{i + 1}</Text></View>
-                <Text style={styles.stepText}>{beta(language, key)}</Text>
+            <View style={styles.headRow}>
+              <Image source={{ uri: "/icons/icon-192.png" }} style={styles.icon} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.title}>{beta(language, "installTitle")}</Text>
+                <Text style={styles.body}>{beta(language, "installBody")}</Text>
               </View>
-            ))}
-            <Text style={[styles.body, { marginTop: 6 }]}>{beta(language, "installAfter")}</Text>
-            <Pressable testID="install-not-now" accessibilityRole="button" onPress={dismiss} style={styles.secondary}>
-              <Text style={styles.secondaryText}>{beta(language, "notNow")}</Text>
-            </Pressable>
+            </View>
+            {platform === "ios" && !isIosSafari() ? <Text testID="install-not-safari" style={[styles.body, styles.warn]}>{beta(language, "installIosNotSafari")}</Text> : null}
+            {showSteps ? (
+              <>
+                {steps.map((key, i) => (
+                  <View key={key} style={styles.step}>
+                    <View style={styles.num}><Text style={styles.numText}>{i + 1}</Text></View>
+                    <Text style={styles.stepText}>{beta(language, key)}</Text>
+                  </View>
+                ))}
+                <Text style={[styles.body, { marginTop: 10 }]}>{beta(language, "installAfter")}</Text>
+              </>
+            ) : null}
+            <View style={styles.buttons}>
+              {platform === "android" && canPrompt ? (
+                <Pressable testID="install-android-button" accessibilityRole="button" onPress={async () => { if (await promptInstall()) setVisible(false); }} style={styles.primary}>
+                  <Text style={styles.primaryText}>{beta(language, "installAndroidButton")}</Text>
+                </Pressable>
+              ) : !showSteps ? (
+                <Pressable testID="install-show-how" accessibilityRole="button" onPress={() => setShowSteps(true)} style={styles.primary}>
+                  <Text style={styles.primaryText}>{beta(language, "installShowHow")}</Text>
+                </Pressable>
+              ) : null}
+              <Pressable testID="install-not-now" accessibilityRole="button" onPress={dismiss} style={styles.secondary}>
+                <Text style={styles.secondaryText}>{beta(language, "notNow")}</Text>
+              </Pressable>
+            </View>
           </ScrollView>
         </View>
     </View>
@@ -85,16 +100,18 @@ const styles = StyleSheet.create({
   // stays usable; only the card itself takes taps.
   backdrop: { position: "absolute", left: 0, right: 0, bottom: 74, zIndex: 50, alignItems: "center", paddingHorizontal: 10, paddingBottom: 10 },
   sheet: { width: "100%", maxWidth: 480, backgroundColor: BRAND.cream, borderRadius: 24, padding: 20, paddingBottom: 18, maxHeight: 420, shadowColor: "#20141C", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -4 }, elevation: 12 },
-  icon: { width: 72, height: 72, borderRadius: 18, alignSelf: "center", marginBottom: 12 },
-  title: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 30, lineHeight: 36, color: BASE_THEME.dark, textAlign: "center" },
-  body: { fontFamily: FONT_BODY, fontSize: 14, lineHeight: 21, color: BASE_THEME.dark, textAlign: "center", marginTop: 8, marginBottom: 10 },
-  warn: { backgroundColor: BRAND.blush, borderRadius: 12, padding: 12, textAlign: "left" },
+  headRow: { flexDirection: "row", gap: 14, alignItems: "center" },
+  icon: { width: 52, height: 52, borderRadius: 14 },
+  title: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 22, lineHeight: 27, color: BASE_THEME.dark },
+  body: { fontFamily: FONT_BODY, fontSize: 13, lineHeight: 19, color: BASE_THEME.dark, marginTop: 4 },
+  warn: { backgroundColor: BRAND.blush, borderRadius: 12, padding: 12, marginTop: 10 },
   step: { flexDirection: "row", gap: 12, alignItems: "flex-start", marginTop: 12 },
-  num: { width: 28, height: 28, borderRadius: 14, backgroundColor: BASE_THEME.ink, alignItems: "center", justifyContent: "center" },
-  numText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
-  stepText: { flex: 1, fontFamily: FONT_MEDIUM, fontSize: 14, lineHeight: 21, color: BASE_THEME.dark },
-  primary: { backgroundColor: BASE_THEME.ink, borderRadius: 30, paddingVertical: 15, alignItems: "center", marginTop: 6, marginBottom: 4 },
-  primaryText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 15 },
-  secondary: { borderRadius: 30, paddingVertical: 14, alignItems: "center", marginTop: 14, borderWidth: 1, borderColor: BASE_THEME.soft },
+  num: { width: 26, height: 26, borderRadius: 13, backgroundColor: BASE_THEME.ink, alignItems: "center", justifyContent: "center" },
+  numText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 12 },
+  stepText: { flex: 1, fontFamily: FONT_MEDIUM, fontSize: 13, lineHeight: 19, color: BASE_THEME.dark },
+  buttons: { flexDirection: "row", gap: 10, marginTop: 14 },
+  primary: { flex: 1, backgroundColor: BASE_THEME.ink, borderRadius: 30, paddingVertical: 12, alignItems: "center" },
+  primaryText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 14 },
+  secondary: { flex: 1, borderRadius: 30, paddingVertical: 12, alignItems: "center", borderWidth: 1, borderColor: BASE_THEME.soft },
   secondaryText: { fontFamily: FONT_MEDIUM, fontSize: 14, color: BASE_THEME.ink },
 });

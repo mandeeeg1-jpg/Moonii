@@ -76,6 +76,7 @@ const en = {
   installAndroidStep3: "Tap Install.",
   installAfter: "Then open moonii from the new icon on your home screen and sign in.",
   notNow: "Not now",
+  installShowHow: "Show me how",
   // Notifications
   notifTitle: "Notifications",
   notifIntro: "Gentle reminders from moonii, only if you want them. Nothing is sent until you allow notifications.",
