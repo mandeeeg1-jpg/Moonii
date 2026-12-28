@@ -3,8 +3,8 @@
 // tester agreement" (dated 23 December 2026). Text in [BRACKETS] is still to
 // be filled in before testers see it. If the wording changes, change
 // LEGAL_VERSION too: everyone is then asked to accept the new version.
-export const LEGAL_VERSION = "beta-2026-12-23";
-export const LEGAL_DATE = "23 December 2026";
+export const LEGAL_VERSION = "beta-2026-12-28";
+export const LEGAL_DATE = "28 December 2026";
 
 export type LegalBlock = { h?: string; p?: string; strong?: string; list?: string[]; ordered?: { title: string; body: string }[] };
 
@@ -17,8 +17,8 @@ export const PRIVACY_POLICY: LegalBlock[] = [
     "Account information: name, email address, language and country.",
     "Cycle information: period start dates, cycle length and period length.",
     "Log entries: mood, energy, sleep, movement, nourishment, symptoms and journal notes.",
-    "Tip activity: the tips shown to you and those you record as helpful.",
-    "Usage information: [MUHAMMAD TO CONFIRM: screens opened, frequency of use, type of device]",
+    "Tip activity: the tips shown to you, those you record as helpful, and your answers to period check-ins.",
+    "Reminder information: if you turn on reminders, your device's push address and a record of each reminder sent.",
   ] },
   { p: "Much of this information relates to your health. We collect it only with your explicit consent." },
   { h: "3. How we use your information" },
@@ -29,13 +29,13 @@ export const PRIVACY_POLICY: LegalBlock[] = [
   { strong: "During the beta, Mandeep and Muhammad can access all information you enter, including moods, symptoms, period dates and journal notes, and can identify it as yours.", p: "You may know one of them personally. All log entries, including the journal, are optional." },
   { p: "We do not disclose individual entries to anyone else. Any beta results we share are presented as group results only and do not identify any participant." },
   { p: "The following service providers store or process information so that the app can operate:" },
-  { list: ["Supabase, which stores accounts and log entries", "Cloudflare, which hosts the website", "Google, only where you choose “Continue with Google”", "[MUHAMMAD TO CONFIRM: any others, such as analytics]"] },
+  { list: ["Supabase, which stores accounts and log entries", "Cloudflare, which hosts the website", "Google, only where you choose “Continue with Google”", "the push service of your phone's browser (Google, Apple or Mozilla), only if you turn on reminders, to deliver them to your device"] },
   { p: "We disclose information to any other party only where required by law." },
   { h: "5. Where your information is stored" },
-  { p: "Your information is stored in [COUNTRY OF THE SUPABASE SERVER], which may be outside your country of residence. It may also be accessed from Germany, where Muhammad works. A copy is held on your device and is not removed when you sign out." },
+  { p: "Your information is stored in Japan (Tokyo), which may be outside your country of residence. It may also be accessed from Germany, where Muhammad works. A copy is held on your device and is not removed when you sign out." },
   { h: "6. How long we keep your information" },
-  { p: "We retain your information for the duration of the beta. When the beta ends, we will ask whether you wish to keep or delete your account. If we receive no response within [30 DAYS], we will delete it." },
-  { p: "When you delete your account, your information is removed from the live app immediately and from backups within [NUMBER OF DAYS]." },
+  { p: "We retain your information for the duration of the beta. When the beta ends, we will ask whether you wish to keep or delete your account. If we receive no response within 30 days, we will delete it." },
+  { p: "When you delete your account, your information is removed from the live app immediately. We do not keep backup copies during the beta." },
   { h: "7. Your rights" },
   { p: "You may at any time:" },
   { list: [
@@ -70,7 +70,7 @@ export const TESTER_AGREEMENT: LegalBlock[] = [
     { title: "Acceptable use.", body: "moonii is provided for personal use only. You must provide accurate account information, use only your own account, and not attempt to access another person’s information or interfere with the operation of the app." },
     { title: "Availability and liability.", body: "The beta is provided “as is”. We do not guarantee that it will be uninterrupted or error-free, or that its dates and tips will be suitable for you. Nothing in this Agreement excludes or limits any liability that cannot be excluded or limited by law." },
     { title: "Changes to this Agreement.", body: "We will notify you before any change takes effect. If you do not accept a change, you may end your participation." },
-    { title: "Governing law.", body: "This Agreement is governed by the laws of [COUNTRY]. It does not affect any rights you have by law." },
+    { title: "Governing law.", body: "This Agreement is governed by the laws of Thailand. It does not affect any rights you have by law." },
     { title: "Contact.", body: "Questions about this Agreement may be sent to mandeeeg1@gmail.com." },
   ] },
 ];
