@@ -20,23 +20,29 @@ export const GLASS_NAV = Platform.OS === "web"
       elevation: 12,
     } as any);
 
-// ─── Brand palette — docs/MANDEEP_DESIGN_SPEC.md §3 (Design Ethos) ─────────
-// The eight approved colours. Every other value below is derived from these
-// by a fixed formula (scripts/derive-theme.py documents it), never picked by eye:
-//   bg   = 7% phase colour over Cream      pill = 14%      soft = 24%
-//   ink  = phase colour darkened toward Deep Plum until text contrast is
-//          ≥ 4.6:1 on the soft tint and on white (WCAG AA for normal text)
-// Phase colours themselves are decorative (arcs, dots, chips, borders); text
-// and button fills use `ink` so contrast never depends on a pastel.
+// ─── Brand palette — moonii brand deck, Version 1, December 2026 (pages 22–23) ──
+// "These replace the older palette in the first brief." The BRAND keys keep
+// their old names so the code does not change; the values are the deck's.
+// Every other value below is derived from these by a fixed formula
+// (scripts/derive-theme.py documents it), never picked by eye:
+//   soft = the deck's pale phase colour   bg = 7% phase colour over Cream
+//   pill = 14%   ink = phase colour darkened toward Ink until text contrast is
+//   >= 4.6:1 on the soft tint and on white (WCAG AA for normal text).
+// Phase colours are decorative (arcs, dots, chips, fills); words are Ink on
+// light colours and never white on a pastel (deck page 23).
 export const BRAND = {
-  rose: "#C97B96",
-  terracotta: "#D4906A",
-  sage: "#72AA5A",
-  lavender: "#9272C4",
-  deepPlum: "#1A0E14",
-  plum: "#2E1A24",
-  blush: "#F5E8EE",
-  cream: "#FDF6F4",
+  rose: "#DBA9B7",       // Rest — menstrual (pink)
+  terracotta: "#DFB48F", // Rise — follicular (peach)
+  sage: "#B6C8A2",       // Shine — ovulatory (green)
+  lavender: "#C1ADD6",   // Soften — luteal (lilac)
+  deepPlum: "#20141C",   // Ink
+  plum: "#20141C",       // Ink
+  blush: "#F5E3E8",      // pale pink
+  cream: "#FBF3E3",      // Cream
+  offWhite: "#FFFDF8",
+  leaf: "#E6ECD9",
+  sunny: "#E2C36A",
+  lemon: "#F1E27C",
 } as const;
 
 export const BASE_THEME = {
@@ -44,20 +50,20 @@ export const BASE_THEME = {
   accent: BRAND.rose,
   soft: BRAND.blush,
   dark: BRAND.deepPlum,
-  // Plum lifted 25% toward Cream: 6.9:1 on Cream, used for secondary text.
-  muted: "#625158",
-  ink: "#855063",
-  card: "rgba(255,255,255,0.86)",
-  glow: "rgba(201,123,150,0.18)",
-  pill: "#F6E5E7",
+  // Ink lifted 25% toward Cream: 7.5:1 on Cream, used for secondary text.
+  muted: "#574C4E",
+  ink: "#7D5E69",
+  card: "rgba(255,253,248,0.88)",
+  glow: "rgba(219,169,183,0.20)",
+  pill: "#F7E9DD",
   border: "rgba(255,255,255,0.9)",
 } as const;
 
 type PhaseTokens = {bg:string;accent:string;soft:string;muted:string;ink:string;dark:string;glow:string;pill:string;card:string};
 
 export const PHASE_THEME: Record<CalendarPhase, PhaseTokens> = {
-  menstrual: { bg:"#F9EDED", accent:BRAND.rose, soft:"#F1D8DD", muted:"#855063", ink:"#855063", dark:BRAND.deepPlum, glow:"rgba(201,123,150,0.22)", pill:"#F6E5E7", card:"rgba(255,255,255,0.86)" },
-  follicular: { bg:"#FAEFEA", accent:BRAND.terracotta, soft:"#F3DED3", muted:"#845845", ink:"#845845", dark:BRAND.deepPlum, glow:"rgba(212,144,106,0.22)", pill:"#F7E8E1", card:"rgba(255,255,255,0.86)" },
-  ovulatory: { bg:"#F3F1E9", accent:BRAND.sage, soft:"#DCE4CF", muted:"#4E6A3D", ink:"#4E6A3D", dark:BRAND.deepPlum, glow:"rgba(114,170,90,0.22)", pill:"#EAEBDE", card:"rgba(255,255,255,0.86)" },
-  luteal: { bg:"#F6EDF1", accent:BRAND.lavender, soft:"#E3D6E8", muted:"#6C528C", ink:"#6C528C", dark:BRAND.deepPlum, glow:"rgba(146,114,196,0.22)", pill:"#EEE4ED", card:"rgba(255,255,255,0.86)" },
+  menstrual: { bg:"#F9EEE0", accent:BRAND.rose, soft:"#F5E3E8", muted:"#7D5E69", ink:"#7D5E69", dark:BRAND.deepPlum, glow:"rgba(219,169,183,0.24)", pill:"#F7E9DD", card:"rgba(255,253,248,0.88)" },
+  follicular: { bg:"#F9EFDD", accent:BRAND.terracotta, soft:"#F7E7D9", muted:"#7E6254", ink:"#7E6254", dark:BRAND.deepPlum, glow:"rgba(223,180,143,0.24)", pill:"#F7EAD7", card:"rgba(255,253,248,0.88)" },
+  ovulatory: { bg:"#F6F0DE", accent:BRAND.sage, soft:"#E5EBDA", muted:"#66695B", ink:"#66695B", dark:BRAND.deepPlum, glow:"rgba(182,200,162,0.24)", pill:"#F1EDDA", card:"rgba(255,253,248,0.88)" },
+  luteal: { bg:"#F7EEE2", accent:BRAND.lavender, soft:"#EAE1F2", muted:"#6F5F77", ink:"#6F5F77", dark:BRAND.deepPlum, glow:"rgba(193,173,214,0.24)", pill:"#F3E9E1", card:"rgba(255,253,248,0.88)" },
 };

@@ -117,7 +117,7 @@ export default function AuthCallbackScreen() {
 
   return (
     <View style={[styles.container, null]}>
-      {loading && !failed ? <ActivityIndicator color="#C97B96" size="large" /> : null}
+      {loading && !failed ? <ActivityIndicator color="#7D5E69" size="large" /> : null}
       <Text style={[styles.message, rtl && { writingDirection: "rtl" }]}>{message}</Text>
       {failed ? (
         <>
@@ -144,14 +144,14 @@ export default function AuthCallbackScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FDF6F4",
+    backgroundColor: "#FBF3E3",
     alignItems: "center",
     justifyContent: "center",
     padding: 28,
     gap: 18,
   },
   message: {
-    color: "#2E1A24",
+    color: "#20141C",
     fontSize: 15,
     lineHeight: 23,
     textAlign: "center",
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 8,
     borderRadius: 24,
-    backgroundColor: "#C97B96",
+    backgroundColor: "#7D5E69",
     paddingHorizontal: 24,
     paddingVertical: 13,
   },
@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  linkText: { color: "#C97B96", fontWeight: "600", fontSize: 14 },
+  linkText: { color: "#7D5E69", fontWeight: "600", fontSize: 14 },
 });

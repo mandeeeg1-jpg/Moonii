@@ -128,7 +128,7 @@ function CtaButton({
         <Feather
           name="arrow-right"
           size={16}
-          color={variant === "light" ? "#2E1A24" : "#FFFFFF"}
+          color={variant === "light" ? "#20141C" : "#FFFFFF"}
         />
       ) : null}
     </Pressable>

@@ -10,13 +10,13 @@ import { ARTICLES_RU } from "@/data/articlesRu";
 // translated notice — health content is never machine-translated silently.
 
 export const TAG_COLORS: Record<ArticleTag, string> = {
-  all: "#2E1A24",
-  menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
-  mind: "#9272C4",
-  nourishment: "#D4906A",
+  all: "#20141C",
+  menstrual: "#DBA9B7",
+  follicular: "#DFB48F",
+  ovulatory: "#B6C8A2",
+  luteal: "#C1ADD6",
+  mind: "#C1ADD6",
+  nourishment: "#DFB48F",
 };
 
 const TAG_LABEL_KEYS: Record<ArticleTag, string> = {
@@ -45,7 +45,7 @@ export function ArticleTagChip({ tag, language }: { tag: ArticleTag; language?: 
   return (
     <View style={[styles.chip, { borderColor: color }]}>
       <View style={[styles.dot, { backgroundColor: color }]} />
-      <Text style={[styles.chipText, { color }]}>
+      <Text style={[styles.chipText, { color: "#20141C" }]}>
         {translate(language, TAG_LABEL_KEYS[tag]).toUpperCase()}
       </Text>
     </View>
@@ -84,5 +84,5 @@ const styles = StyleSheet.create({
   },
   dot: { width: 7, height: 7, borderRadius: 4 },
   chipText: { fontFamily: "DMSans_700Bold", fontSize: 10, letterSpacing: 1 },
-  bold: { fontFamily: "DMSans_700Bold", color: "#1A0E14" },
+  bold: { fontFamily: "DMSans_700Bold", color: "#20141C" },
 });

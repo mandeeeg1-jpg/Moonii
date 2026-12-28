@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   googleButtonText: { color: BASE_THEME.dark, fontSize: 15, fontWeight: "600" },
   error: { color: "#B42318", fontSize: 12, textAlign: "center", marginTop: 14 },
-  info: { color: "#72AA5A", fontSize: 12, textAlign: "center", marginTop: 14 },
+  info: { color: "#66695B", fontSize: 12, textAlign: "center", marginTop: 14 },
   resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: BASE_THEME.soft, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
   resendButtonText: { color: BASE_THEME.dark, fontSize: 14, fontWeight: "600" },
   footnote: { color: BASE_THEME.muted, fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },

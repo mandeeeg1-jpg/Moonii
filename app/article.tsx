@@ -186,7 +186,7 @@ function ArticleBody({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  screen: { flex: 1, backgroundColor: "#FBF3E3" },
   content: { paddingHorizontal: 22, paddingBottom: 44, alignItems: "center" },
   column: { width: "100%", maxWidth: 680 },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     paddingVertical: 4,
   },
-  backText: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 14 },
+  backText: { color: "#20141C", fontFamily: "DMSans_500Medium", fontSize: 14 },
   notFound: {
     color: BASE_THEME.muted,
     fontFamily: FONT_HEADING,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   readTime: { color: BASE_THEME.muted, fontFamily: "DMSans_500Medium", fontSize: 12 },
   
   title: {
-    color: "#1A0E14",
+    color: "#20141C",
     fontFamily: FONT_HEADING,
     fontSize: 34,
     lineHeight: 42,
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   paragraph: {
-    color: "#2E1A24",
+    color: "#20141C",
     fontFamily: "DMSans_400Regular",
     fontSize: 16.5,
     lineHeight: 27,
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   bullet: { width: 7, height: 7, borderRadius: 4, marginTop: 10 },
   listText: { flex: 1, marginBottom: 10 },
   disclaimerBox: {
-    backgroundColor: "#F5E8EE",
+    backgroundColor: "#F5E3E8",
     borderRadius: 16,
     padding: 16,
     marginTop: 10,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   nextCardHovered: { transform: [{ scale: 1.01 }] },
   nextLabel: {
-    color: "#C97B96",
+    color: "#7D5E69",
     fontFamily: "DMSans_700Bold",
     fontSize: 10,
     letterSpacing: 1.2,
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   },
   nextTitle: {
     flex: 1,
-    color: "#1A0E14",
+    color: "#20141C",
     fontFamily: FONT_HEADING,
     fontSize: 24,
     lineHeight: 29,

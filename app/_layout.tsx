@@ -82,7 +82,7 @@ function AppTabs() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarLabelPosition: "below-icon",
-        tabBarActiveTintColor: PHASE_THEME[currentPhase].accent,
+        tabBarActiveTintColor: PHASE_THEME[currentPhase].ink,
         tabBarInactiveTintColor: PHASE_THEME[currentPhase].muted,
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
