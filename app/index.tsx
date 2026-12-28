@@ -29,6 +29,8 @@ import { phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
 import BrandLockup from "@/components/BrandLockup";
+import PhaseCheckin from "@/components/PhaseCheckin";
+import { dueCheckin } from "@/lib/cycleHistory";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
 import Svg, { Circle } from "react-native-svg";
@@ -671,6 +673,8 @@ export default function HomeScreen() {
     saveLog,
     getLog,
     updateSettings,
+    extras,
+    updateExtras,
   } = useCycle();
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -745,6 +749,15 @@ export default function HomeScreen() {
   const theme=PHASE_THEME[shownPhase];
   const rtl=isRTL(settings.language);
   const dailyTip = preferredDailyTip(shownPhase, settings.region, existingLog);
+  const checkin = dueCheckin(today, extras, settings);
+  // Remember the tips shown today (one per pillar) for the check-in. Only the
+  // real current phase counts, not a phase she is previewing on the wheel.
+  const recordShownTips = (picks: Record<string, string>) => {
+    if (previewPhase) return;
+    const prev = extras.tipsShown[today] ?? {};
+    if (JSON.stringify(prev) === JSON.stringify({ ...prev, ...picks })) return;
+    void updateExtras((e) => ({ ...e, tipsShown: { ...e.tipsShown, [today]: { ...(e.tipsShown[today] ?? {}), ...picks } } }));
+  };
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -795,6 +808,24 @@ export default function HomeScreen() {
           </View>
           <View style={[styles.greetingRow,rtl&&{flexDirection:"row-reverse"}]}><Text style={[styles.greeting,{color:theme.ink}]}>{greeting}{settings.name ? `, ${settings.name.split(" ")[0]}` : ""}</Text><Text style={[styles.greetingDate,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{weekday:"short",day:"numeric",month:"long"})}</Text></View>
         </AnimatedCard>
+
+        {/* Beta v1: end-of-phase check-in, at the top of Home above Today's Plan. */}
+        {checkin ? (
+          <AnimatedCard delay={40}>
+            <PhaseCheckin
+              due={checkin}
+              today={today}
+              language={settings.language}
+              onAnswer={(helped, none) => updateExtras((e) => ({
+                ...e,
+                checkins: {
+                  ...e.checkins,
+                  [checkin.instance.key]: { phase: checkin.instance.phase, cycleStart: checkin.instance.cycleStart, tipIds: checkin.tipIds, helped, none, answeredAt: new Date().toISOString() },
+                },
+              }))}
+            />
+          </AnimatedCard>
+        ) : null}
 
         <View style={{ flexDirection: isDesktop ? "row" : "column", gap: isDesktop ? 24 : 0, alignItems: "flex-start" }}>
         <View style={{ flex: isDesktop ? 1.05 : undefined, width: "100%" }}>
@@ -907,7 +938,7 @@ export default function HomeScreen() {
 
 
         <AnimatedCard delay={280}>
-          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTip={dailyTip} />
+          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTip={dailyTip} onShown={recordShownTips} />
         </AnimatedCard>
 
         <AnimatedCard delay={320}>

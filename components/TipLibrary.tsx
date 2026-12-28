@@ -1,4 +1,5 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
+import PillarIcon from "@/components/PillarIcon";
 import { PHASE_COLORS as SPEC_PHASE_COLORS } from "@/lib/cycleCalendar";
 import { BASE_THEME, GLASS_SURFACE } from "@/lib/phaseTheme";
 import { View, Text, StyleSheet, Pressable } from "react-native";
@@ -45,7 +46,7 @@ export function TipCard({ tip, language, compact = false, phase, onOpen, onSwap 
     const explanation=localized?.explanation ?? tip.explanation;
     return <View testID={`tip-card-${tip.pillar.toLowerCase()}`} style={[styles.card,styles.compactCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
       <Pressable testID={`pillar-tip-${tip.pillar.toLowerCase()}`} accessibilityRole="button" accessibilityState={onOpen?undefined:{expanded}} onPress={()=>onOpen?onOpen():setExpanded(!expanded)} style={[styles.pillarRow,rtl&&styles.rtlRow]}>
-        <View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><Feather name={tip.pillar==="Movement"?"activity":tip.pillar==="Mind"?"moon":"coffee"} size={25} color={theme.ink}/></View>
+        <View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><PillarIcon pillar={tip.pillar} size={38} color={theme.ink}/></View>
         <View style={{flex:1}}>
           <Text style={[styles.pillarName,{color:theme.ink},rtl&&styles.rtlText]}>{pillar}</Text>
           <Text testID={`tip-nudge-${tip.pillar.toLowerCase()}`} style={[styles.pillarNudge,{color:theme.dark},rtl&&styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text>
@@ -80,7 +81,7 @@ export function TipCard({ tip, language, compact = false, phase, onOpen, onSwap 
   );
 }
 
-export default function TipLibrary({ phase, region, language = "en", compact = false, pillar, excludeTipId, preferredTip }: { phase: Phase; region?: string; language?: string; compact?: boolean; pillar?: Tip["pillar"]; excludeTipId?: string; preferredTip?: Tip }) {
+export default function TipLibrary({ phase, region, language = "en", compact = false, pillar, excludeTipId, preferredTip, onShown }: { phase: Phase; region?: string; language?: string; compact?: boolean; pillar?: Tip["pillar"]; excludeTipId?: string; preferredTip?: Tip; onShown?: (picks: Partial<Record<Tip["pillar"], string>>) => void }) {
   const selection = useTipSelection(phase, region, preferredTip ? { [preferredTip.pillar]: preferredTip.id } : undefined);
   const allTips = getTipsForPhase(phase, region);
   const pillarTips = pillar ? allTips.filter((tip) => tip.pillar === pillar) : allTips;
@@ -89,6 +90,15 @@ export default function TipLibrary({ phase, region, language = "en", compact = f
     ? (["Movement","Mind","Nourishment"] as const).flatMap(p => { const t = selection.tipFor(p); return t ? [t] : []; })
     : tips;
   const rtl = isRTL(language);
+  // Home records which tip she was shown for each pillar today, so the
+  // end-of-phase check-in can ask about the tips she was actually given.
+  const shownKey = compact && selection.ready ? visibleTips.map((t) => t.id).join(",") : "";
+  useEffect(() => {
+    if (!onShown || !shownKey) return;
+    const picks: Partial<Record<Tip["pillar"], string>> = {};
+    for (const t of visibleTips) picks[t.pillar] = t.id;
+    onShown(picks);
+  }, [shownKey]);
   return (
     <View style={styles.section}>
       {pillar || compact ? null : <Text style={[styles.eyebrow, labelTracking(language), rtl && styles.rtlText]}>{translate(language, "daily_care")}</Text>}

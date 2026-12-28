@@ -21,6 +21,7 @@ import {
   tombstone,
   visibleLogs,
 } from "@/lib/logSync";
+import { EMPTY_EXTRAS, mergeExtras, sanitizeExtras, type BetaExtras } from "@/lib/betaExtras";
 
 export type Phase = "menstrual" | "follicular" | "ovulatory" | "luteal";
 
@@ -63,6 +64,9 @@ interface CycleContextValue {
   exportData: () => Record<string, unknown>;
   /** Permanently delete the account (server) and this device's copy (B8). */
   deleteAccount: () => Promise<void>;
+  /** Beta v1: check-ins, tips shown, period history, consent, notifications. */
+  extras: BetaExtras;
+  updateExtras: (mutate: (current: BetaExtras) => BetaExtras) => Promise<void>;
 }
 
 const SETTINGS_KEY_PREFIX = "moonii:settings:";
@@ -74,6 +78,16 @@ const LOGS_KEY_PREFIX = "moonii:logs:";
 // never merged into one, and signing in leaves it alone on this device.
 const LOCAL_SETTINGS_KEY = "moonii:settings:local";
 const LOCAL_LOGS_KEY = "moonii:logs:local";
+const LOCAL_EXTRAS_KEY = "moonii:extras:local";
+
+function extrasKey(userId: string): string {
+  return `moonii:extras:${userId}`;
+}
+
+function withPeriodStart(extras: BetaExtras, iso: string | null | undefined): BetaExtras {
+  if (!iso || extras.periodStarts.includes(iso)) return extras;
+  return { ...extras, periodStarts: [...extras.periodStarts, iso].sort() };
+}
 
 function settingsKey(userId: string): string {
   return `${SETTINGS_KEY_PREFIX}${userId}`;
@@ -236,6 +250,36 @@ function syncLogsRemote(expectedUserId: string, localLogs: LogMap): Promise<LogM
   return run.then(() => result);
 }
 
+// Same read-merge-write pattern as daily logs, on the same queue.
+function syncExtrasRemote(expectedUserId: string, local: BetaExtras): Promise<BetaExtras> {
+  let result: BetaExtras = local;
+  const sync = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (authData.user?.id !== expectedUserId) throw new Error("Moonii: active account changed before sync completed.");
+    const { data: profile, error: readError } = await supabase
+      .from("user_onboarding")
+      .select("responses")
+      .eq("user_id", expectedUserId)
+      .maybeSingle();
+    if (readError) throw readError;
+    const existing = profile?.responses && typeof profile.responses === "object" ? (profile.responses as Record<string, unknown>) : {};
+    const remote = sanitizeExtras(existing.betaExtras);
+    const merged = mergeExtras(local, remote);
+    result = merged;
+    if (JSON.stringify(merged) === JSON.stringify(remote)) return;
+    const { error: writeError } = await supabase.from("user_onboarding").upsert(
+      { user_id: expectedUserId, responses: { ...existing, betaExtras: merged }, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    );
+    if (writeError) throw writeError;
+  };
+  const run = remoteSyncQueue.then(sync, sync);
+  remoteSyncQueue = run.catch(() => {});
+  return run.then(() => result);
+}
+
 function pendingKey(userId: string): string {
   return `moonii:sync-pending:${userId}`;
 }
@@ -265,6 +309,8 @@ export function CycleProvider({
   // superseded settings/logs.
   const settingsRef = useRef<CycleSettings>(DEFAULT_SETTINGS);
   const logsRef = useRef<LogMap>({});
+  const [extras, setExtras] = useState<BetaExtras>(EMPTY_EXTRAS);
+  const extrasRef = useRef<BetaExtras>(EMPTY_EXTRAS);
   const autoRetriesRef = useRef(0);
 
   // Upload this device's logs (merged with the server copy) and adopt the
@@ -317,6 +363,15 @@ export function CycleProvider({
       logsRef.current = next;
       setLogs(next);
     };
+    const applyExtras = (next: BetaExtras) => {
+      extrasRef.current = next;
+      setExtras(next);
+    };
+    // Device copy of the beta extras, with the current period start recorded.
+    const loadLocalExtras = async (key: string) => {
+      const raw = await AsyncStorage.getItem(key);
+      return withPeriodStart(sanitizeExtras(raw ? JSON.parse(raw) : null), settingsRef.current.lastPeriodStart);
+    };
 
     async function loadData(userId: string | null) {
       const request = ++loadRequest;
@@ -355,16 +410,19 @@ export function CycleProvider({
             } else {
               applyLogs({});
             }
+            applyExtras(await loadLocalExtras(LOCAL_EXTRAS_KEY));
           } catch (error) {
             if (isCurrentLoad(request, userId)) {
               console.warn("Failed to load moonii data from storage", error instanceof Error ? error.message : "");
             }
             applySettings(DEFAULT_SETTINGS);
             applyLogs({});
+            applyExtras(EMPTY_EXTRAS);
           }
         } else {
           applySettings(DEFAULT_SETTINGS);
           applyLogs({});
+          applyExtras(EMPTY_EXTRAS);
         }
         if (isCurrentLoad(request, userId)) setReady(true);
         return;
@@ -409,6 +467,8 @@ export function CycleProvider({
         } else {
           applyLogs({});
         }
+        applyExtras(await loadLocalExtras(extrasKey(userId)));
+        if (!isCurrentLoad(request, userId)) return;
 
         // Read this account's remote profile on every load: settings are
         // restored when the local cache is absent, and daily logs are always
@@ -464,6 +524,15 @@ export function CycleProvider({
               .catch(() => {});
           }
 
+          const remoteExtras = sanitizeExtras(responses?.betaExtras);
+          const mergedExtras = withPeriodStart(mergeExtras(extrasRef.current, remoteExtras), settingsRef.current.lastPeriodStart);
+          applyExtras(mergedExtras);
+          await AsyncStorage.setItem(extrasKey(userId), JSON.stringify(mergedExtras));
+          if (!isCurrentLoad(request, userId)) return;
+          if (JSON.stringify(mergedExtras) !== JSON.stringify(remoteExtras)) {
+            void syncExtrasRemote(userId, mergedExtras).catch(() => {});
+          }
+
           const pending = await AsyncStorage.getItem(pendingKey(userId));
           if (pending || JSON.stringify(merged) !== JSON.stringify(remoteLogs)) {
             void pushLogsRef.current(userId, true);
@@ -495,6 +564,7 @@ export function CycleProvider({
       setCurrentUserId(newUserId);
       applySettings(DEFAULT_SETTINGS);
       applyLogs({});
+      applyExtras(EMPTY_EXTRAS);
       void loadData(newUserId);
     }
 
@@ -537,6 +607,31 @@ export function CycleProvider({
     };
   }, []);
 
+  // Persist beta extras on this device, then merge with the server copy.
+  const updateExtrasRef = useRef<(mutate: (current: BetaExtras) => BetaExtras) => Promise<void>>(async () => {});
+  updateExtrasRef.current = async (mutate) => {
+    const userId = currentUserIdRef.current;
+    if (!userId && isSupabaseConfigured) return;
+    const next = mutate(extrasRef.current);
+    if (next === extrasRef.current) return;
+    extrasRef.current = next;
+    setExtras(next);
+    await AsyncStorage.setItem(userId ? extrasKey(userId) : LOCAL_EXTRAS_KEY, JSON.stringify(next)).catch(() => {});
+    if (!userId) return;
+    try {
+      const merged = await syncExtrasRemote(userId, next);
+      if (currentUserIdRef.current !== userId) return;
+      const combined = mergeExtras(extrasRef.current, merged);
+      extrasRef.current = combined;
+      setExtras(combined);
+      await AsyncStorage.setItem(extrasKey(userId), JSON.stringify(combined)).catch(() => {});
+    } catch (error) {
+      // Kept on this device; merged again on the next load.
+      console.warn("Moonii: beta extras sync deferred", error instanceof Error ? error.message : "");
+    }
+  };
+  const updateExtras = useCallback((mutate: (current: BetaExtras) => BetaExtras) => updateExtrasRef.current(mutate), []);
+
   const updateSettings = useCallback(
     async (partial: Partial<CycleSettings>) => {
       // Identity and base state come from refs, not render-time closures:
@@ -556,9 +651,14 @@ export function CycleProvider({
         ...partial,
       });
 
+      const previousStart = settingsRef.current.lastPeriodStart;
       settingsRef.current = next;
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
+      if (next.lastPeriodStart && next.lastPeriodStart !== previousStart) {
+        // Keep every recorded period start: cycle reports are built from them.
+        void updateExtrasRef.current((e) => withPeriodStart(withPeriodStart(e, previousStart), next.lastPeriodStart));
+      }
 
       if (!userId) {
         // Local-only mode: no account, so persist under the anonymous key
@@ -603,9 +703,14 @@ export function CycleProvider({
         ...partial,
       });
 
+      const previousStart = settingsRef.current.lastPeriodStart;
       settingsRef.current = next;
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
+      if (next.lastPeriodStart && next.lastPeriodStart !== previousStart) {
+        // Keep every recorded period start: cycle reports are built from them.
+        void updateExtrasRef.current((e) => withPeriodStart(withPeriodStart(e, previousStart), next.lastPeriodStart));
+      }
 
       if (!userId) {
         // Local-only mode: persist under the anonymous key so completing
@@ -720,8 +825,10 @@ export function CycleProvider({
     // discards the anonymous device-local profile — otherwise Sign out
     // would be a no-op: the next reload would restore everything.
     if (!isSupabaseConfigured) {
-      await AsyncStorage.multiRemove([LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, "moonii:onboarding-draft:local"]).catch(() => {});
+      await AsyncStorage.multiRemove([LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, LOCAL_EXTRAS_KEY, "moonii:onboarding-draft:local"]).catch(() => {});
     }
+    extrasRef.current = EMPTY_EXTRAS;
+    setExtras(EMPTY_EXTRAS);
     currentUserIdRef.current = null;
     autoRetriesRef.current = 0;
     settingsRef.current = DEFAULT_SETTINGS;
@@ -764,6 +871,7 @@ export function CycleProvider({
     account: currentUserIdRef.current ? { id: currentUserIdRef.current } : null,
     cycleSettings: settingsRef.current,
     dailyLogs: visibleLogs(logsRef.current),
+    betaExtras: extrasRef.current,
   }), []);
 
   const deleteAccount = useCallback(async () => {
@@ -776,9 +884,11 @@ export function CycleProvider({
       await supabase.auth.signOut().catch(() => {});
     }
     const keys = userId
-      ? [settingsKey(userId), logsKey(userId), pendingKey(userId), settingsPendingKey(userId), `moonii:onboarding:${userId}`, `moonii:pending-onboarding:${userId}`, `moonii:onboarding-draft:${userId}`, "moonii:tip-selection"]
-      : [LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, "moonii:onboarding-draft:local", "moonii:tip-selection"];
+      ? [settingsKey(userId), logsKey(userId), extrasKey(userId), pendingKey(userId), settingsPendingKey(userId), `moonii:onboarding:${userId}`, `moonii:pending-onboarding:${userId}`, `moonii:onboarding-draft:${userId}`, "moonii:tip-selection"]
+      : [LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, LOCAL_EXTRAS_KEY, "moonii:onboarding-draft:local", "moonii:tip-selection"];
     await AsyncStorage.multiRemove(keys).catch(() => {});
+    extrasRef.current = EMPTY_EXTRAS;
+    setExtras(EMPTY_EXTRAS);
     currentUserIdRef.current = null;
     autoRetriesRef.current = 0;
     settingsRef.current = DEFAULT_SETTINGS;
@@ -806,6 +916,8 @@ export function CycleProvider({
     signOut,
     exportData,
     deleteAccount,
+    extras,
+    updateExtras,
   };
 
   return (
