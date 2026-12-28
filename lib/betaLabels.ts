@@ -13,6 +13,8 @@ const en = {
   reportCoverTitle: "Your {month}, in your own rhythm",
   reportCoverBody: "{days} days, four phases, and the tips that helped you most.",
   reportRanFor: "Your cycle ran for",
+  reportLonger: "{days} longer than your last cycle. Cycles stretch and shorten, and moonii moves with yours.",
+  reportShorter: "{days} shorter than your last cycle. Cycles stretch and shorten, and moonii moves with yours.",
   daysWord: "days",
   dayWord: "day",
   reportHowYouFelt: "How you felt",

@@ -19,6 +19,9 @@ import { Redirect, useRouter } from "expo-router";
 import { phaseForCycleDay as phaseForDay, phaseArc, phaseRange, cycleStartForDate, civilDay, localDateKey, formatCivilDay } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import TipLibrary from "@/components/TipLibrary";
+import ReportCovers from "@/components/ReportCovers";
+import { cycleReports } from "@/lib/cycleHistory";
+import { TIP_LIBRARY } from "@/data/tipLibrary";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import Svg, { Circle } from "react-native-svg";
@@ -46,7 +49,7 @@ function phaseDays(phase: Phase, cycleLength: number, periodLength: number): num
 export default function CycleScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
-  const { ready, hasOnboarded, settings, cycleDay, getAllLogs } = useCycle();
+  const { ready, hasOnboarded, settings, cycleDay, getAllLogs, extras } = useCycle();
   const router = useRouter();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [cycleOffset, setCycleOffset] = useState(0);
@@ -88,9 +91,7 @@ export default function CycleScreen() {
   const shownColor = COLORS[shownPhase];
   const selectedDate = start === null ? null : start + activeDay - 1;
   const selectedDateLabel = selectedDate === null ? "" : fmt(selectedDate);
-  const reportLogs = getAllLogs();
-  const reportDays = Object.keys(reportLogs).length;
-  const reportNotes = Object.values(reportLogs).filter((entry) => !!entry.notes?.trim()).length;
+  const myReports = cycleReports(localDateKey(), extras, settings, getAllLogs(), (id) => TIP_LIBRARY.find((t) => t.id === id)?.pillar);
   const nextPeriodLabel = currentStart === null ? translate(settings.language, "not_set") : fmt(currentStart + cycleLength);
   const dayNumbers = Array.from({ length: cycleLength }, (_, index) => index + 1);
   const firstWeekday = start === null ? 0 : (new Date(start * 86400000).getUTCDay() + 6) % 7;
@@ -275,11 +276,8 @@ export default function CycleScreen() {
         <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "next_period_description")}</Text>
       </View>
 
-      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}>
-        <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
-        <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
-        <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
-      </View>
+      {/* Beta v1: My reports — one cover per completed cycle, newest first. */}
+      <ReportCovers reports={myReports} language={settings.language} cardColor={PHASE_THEME[shownPhase].card} onOpen={(start)=>router.push({pathname:"/report",params:{start}})} />
     </ScrollView>
   );
 }
