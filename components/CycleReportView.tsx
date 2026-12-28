@@ -188,7 +188,7 @@ export default function CycleReportView({ report, previous, language, onClose, o
         <Pressable accessibilityRole="button" onPress={onAllReports} style={styles.allButton} testID="report-all">
           <Text style={styles.allButtonText}>{beta(language, "myReports")}</Text>
         </Pressable>
-        <Text style={[styles.small, { textAlign: "center", marginTop: 14 }]}>{beta(language, "reportLoggedFrom", { days: report.loggedDays.toLocaleString(language) })}</Text>
+        {report.loggedDays > 0 ? <Text style={[styles.small, { textAlign: "center", marginTop: 14 }]}>{beta(language, report.loggedDays === 1 ? "reportLoggedFromOne" : "reportLoggedFrom", { days: report.loggedDays.toLocaleString(language) })}</Text> : null}
       </View>
     </View>
   );

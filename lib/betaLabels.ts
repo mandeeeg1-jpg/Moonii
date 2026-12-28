@@ -28,6 +28,7 @@ const en = {
   reportNothingStoodOut: "Nothing stood out this cycle, and that is worth knowing too. moonii will bring you different ideas next time.",
   reportInPhase: "{pillar}, in your {phase} phase",
   reportLoggedFrom: "Made from the {days} days you logged",
+  reportLoggedFromOne: "Made from the 1 day you logged",
   myReports: "My reports",
   myReportsEmpty: "Your first report arrives when your next period starts.",
   openReport: "Open report",
