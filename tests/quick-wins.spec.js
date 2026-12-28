@@ -95,10 +95,5 @@ test('script fonts load for Arabic, Hindi, Bengali and Thai', async ({ page }) =
   }
 });
 
-test('Russian logged-days label agrees with the count', async ({ page }) => {
-  const today = new Date().toISOString().slice(0, 10);
-  await seed(page, 'ru', { [today]: { moods: ['calm'] } });
-  await page.goto(`${BASE_URL}/report`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await expect(page.locator('text=1 записанный день').first()).toBeVisible({ timeout: 15000 });
-  console.log('RU PLURAL: "1 записанный день" OK');
-});
+// Beta v1: the monthly report (and its translated "logged days" label) was
+// replaced by the cycle report, covered in product-completion.spec.js.

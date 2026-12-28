@@ -28,25 +28,39 @@ test("cycle navigation, settings and return to current cycle",async({page})=>{
  await page.getByTestId("edit-cycle-settings").click();
  await expect(page.getByTestId("profile-cycle-length")).toHaveValue("30");
 });
+// Beta v1: the Log tab is a calendar. A past day opens its day card; the
+// pencil edits it, the bin deletes it (with a confirmation).
+async function openDay(page,date){
+ await page.goto("http://localhost:8081/log");
+ await expect(page.getByTestId("log-calendar")).toBeVisible({timeout:30000});
+ if(!(await page.getByTestId("log-day-"+date).count()))await page.getByTestId("log-prev-month").click();
+ await page.getByTestId("log-day-"+date).click();
+ await expect(page.getByTestId("day-card")).toBeVisible();
+}
 test("edit a historical daily log without writing today's log",async({page})=>{
- const previous=await seed(page);await page.goto("http://localhost:8081/log");
- await page.getByTestId("edit-log-"+previous).click({timeout:30000});
+ const previous=await seed(page);await openDay(page,previous);
+ await expect(page.getByTestId("day-card")).toContainText("Original note");
+ await page.getByTestId("day-card-edit").click();
  await expect(page.getByTestId("daily-log-note")).toHaveValue("Original note");
  await page.getByTestId("daily-log-note").fill("Edited historical note");
  await page.getByTestId("daily-log-save").click();
- await expect(page.getByText("Edited historical note",{exact:false})).toBeVisible();
  await page.reload();
- await expect(page.getByText("Edited historical note",{exact:false})).toBeVisible();
+ await page.getByTestId("log-tab-journal").click({timeout:30000});
+ await expect(page.getByTestId("journal-"+previous)).toContainText("Edited historical note");
  const logs=await page.evaluate(()=>JSON.parse(localStorage.getItem("moonii:logs:local")));
  expect(Object.keys(logs)).toEqual([previous]);expect(logs[previous].notes).toBe("Edited historical note");
 });
-test("report renders energy and sleep counts from entries",async({page})=>{
- await seed(page);await page.goto("http://localhost:8081/report");
- await expect(page.getByTestId("report-energy")).toBeVisible({timeout:30000});
- // On the first of the month the historical seed belongs to last month.
- if(new Date().getDate()===1)await page.getByRole("button",{name:"Previous month"}).click();
- await expect(page.getByTestId("report-energy")).toContainText("High");
- await expect(page.getByTestId("report-sleep")).toContainText("Good");
+// Beta v1: one magazine-style report per finished cycle, listed under My reports.
+test("a finished cycle appears in My reports and opens its report",async({page})=>{
+ const now=new Date(),prevStart=new Date(now);prevStart.setDate(now.getDate()-39);
+ const start=key(prevStart);
+ await seed(page);
+ await page.addInitScript((start)=>{localStorage.setItem("moonii:extras:local",JSON.stringify({tipsShown:{},checkins:{},periodStarts:[start],consent:[],notifications:null}));},start);
+ await page.goto("http://localhost:8081/cycle");
+ await page.getByTestId("report-cover-"+start).click({timeout:30000});
+ await expect(page.getByTestId("cycle-report")).toBeVisible();
+ await expect(page.getByTestId("report-length")).toHaveText("28");
+ await expect(page.getByTestId("report-nothing-stood-out")).toBeVisible();
 });
 
 test("privacy, daily reminder and past log deletion",async({page})=>{
@@ -54,16 +68,17 @@ test("privacy, daily reminder and past log deletion",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto("http://localhost:8081/profile");
  await expect(page.getByTestId("profile-privacy")).toBeVisible({timeout:30000});
- await page.getByRole("switch").click();
  await page.goto("http://localhost:8081/");
  await page.getByTestId("home-reminders").click();
- await expect(page.getByTestId("reminder-check-in")).toBeVisible();
+ await expect(page.getByTestId("open-notification-settings")).toBeVisible();
  await page.getByTestId("reminder-check-in").click();
  await expect(page.getByTestId("daily-log-note")).toBeVisible();
- await page.goto("http://localhost:8081/log");
- await page.getByText("Delete",{exact:true}).first().click();
- await page.getByTestId("confirm-delete-"+previous).click();
- await expect(page.getByTestId("edit-log-"+previous)).toHaveCount(0);
+ await openDay(page,previous);
+ await page.getByTestId("day-card-delete").click();
+ await page.getByTestId("day-card-confirm-delete").click();
+ await expect(page.getByTestId("day-card")).toHaveCount(0);
+ const logs=await page.evaluate(()=>JSON.parse(localStorage.getItem("moonii:logs:local")));
+ expect(logs[previous]?.deleted??!logs[previous]).toBeTruthy();
 });
 test("existing completed account does not reopen questionnaire",async({page})=>{
  await seed(page);await page.goto("http://localhost:8081/onboarding");

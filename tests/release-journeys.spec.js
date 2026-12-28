@@ -111,19 +111,8 @@ test('D5/D6/D8: rationale line, single Daily Log card with status, unset sliders
   expect(today.moods).toEqual(['calm']);
 });
 
-test('B4/B5: report shows estimated dots only from tracking start to today, and the renamed metric', async ({ page }) => {
-  await seed(page, 8);
-  await page.goto(`${BASE_URL}/report`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('Days with mood or sleep logged')).toBeVisible({ timeout: 30000 });
-  const keys = await page.evaluate(() => Array.from(document.querySelectorAll('[data-testid^="report-dot-"]')).map((el) => el.getAttribute('data-testid').slice('report-dot-'.length)));
-  expect(keys.length).toBeGreaterThan(0);
-  const today = isoDaysAgo(0);
-  const start = isoDaysAgo(12); // earliest seeded log
-  for (const k of keys) {
-    expect(k <= today).toBe(true);
-    expect(k >= start).toBe(true);
-  }
-});
+// B4/B5 (monthly report dots) retired in beta v1: the monthly report was
+// replaced by one report per finished cycle (see product-completion.spec.js).
 
 
 test('B8: Download my data produces a JSON file with settings and logs', async ({ page }) => {
