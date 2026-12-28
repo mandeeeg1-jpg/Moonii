@@ -267,6 +267,8 @@ export default function LogScreen() {
         initialLog={editingDate ? getLog(editingDate) : undefined}
         title={editingDate && editingDate !== today ? formatLogDate(editingDate, lang) : undefined}
         saveLabel={editingDate && editingDate !== today ? completionLabel(lang, "save") : undefined}
+        date={editingDate ?? undefined}
+        cycleDay={editingDate ? cycleDayOf(editingDate) : null}
       />
     </ScrollView>
   );

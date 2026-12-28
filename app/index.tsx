@@ -25,7 +25,7 @@ import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
 import { preferredDailyTip } from "@/lib/tipSelection";
 import { publishedArticles } from "@/data/articles";
-import { phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
+import { phaseRange, phaseArc, phaseForCycleDay, localDateKey } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
 import BrandLockup from "@/components/BrandLockup";
@@ -408,6 +408,60 @@ function DraggableSlider({
 
 // ─── Log Modal ────────────────────────────────────────────────────────────────
 
+function logGreeting(language: string) {
+  const h = new Date().getHours();
+  return translate(language, h < 12 ? "greeting_morning" : h < 17 ? "greeting_afternoon" : "greeting_evening");
+}
+
+function longDate(date: string, language: string) {
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  try {
+    return parsed.toLocaleDateString(!language || language === "en" ? "en-GB" : language, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  } catch {
+    return date;
+  }
+}
+
+type OptionalKey = "symptoms" | "sleep" | "movement" | "nourishment" | "journal";
+
+function LogSection({ id, icon, label, isOpen, onToggle, rtl, shadowColor, children }: {
+  id: OptionalKey;
+  icon: React.ComponentProps<typeof Feather>["name"];
+  label: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  rtl: boolean;
+  shadowColor: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <TouchableOpacity
+        testID={`log-opt-${id}`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isOpen }}
+        onPress={onToggle}
+        style={[styles.tlOptRow, { shadowColor }, rtl && { flexDirection: "row-reverse" }]}
+        activeOpacity={0.8}
+      >
+        <View style={[styles.tlOptLeft, rtl && { flexDirection: "row-reverse" }]}>
+          <Feather name={icon} size={15} color={BASE_THEME.muted} />
+          <Text style={styles.tlOptLabel}>{label}</Text>
+        </View>
+        <Feather name={isOpen ? "chevron-down" : rtl ? "chevron-left" : "chevron-right"} size={16} color={BASE_THEME.muted} />
+      </TouchableOpacity>
+      {isOpen ? <View style={[styles.tlOptBody, { shadowColor }]}>{children}</View> : null}
+    </>
+  );
+}
+
+/**
+ * Today's Log, laid out as Mandeep's Log page design: greeting, date and phase
+ * pill, mood tiles and an energy slider in cards, then optional sections that
+ * open on tap, and a Save button that stays at the bottom. Colours come from
+ * the brand deck through PHASE_THEME. The data saved is unchanged.
+ */
 export function LogModal({
   visible,
   phaseColor,
@@ -418,6 +472,8 @@ export function LogModal({
   initialLog,
   title,
   saveLabel,
+  date,
+  cycleDay,
 }: {
   visible: boolean;
   phaseColor: string;
@@ -428,10 +484,14 @@ export function LogModal({
   initialLog?: DailyLog;
   title?: string;
   saveLabel?: string;
+  /** The day being logged (YYYY-MM-DD). Defaults to today. */
+  date?: string;
+  cycleDay?: number | null;
 }) {
   const insets = useSafeAreaInsets();
-  const slideAnim = useRef(new Animated.Value(0)).current;
-  const backdropAnim = useRef(new Animated.Value(0)).current;
+  const t = PHASE_THEME[phase];
+  const rtl = isRTL(language);
+  const rtlText = rtl ? ({ textAlign: "right", writingDirection: "rtl" } as const) : null;
 
   const [moods, setMoods] = useState<string[]>([]);
   const [energy, setEnergy] = useState("");
@@ -440,220 +500,163 @@ export function LogModal({
   const [nourishment, setNourishment] = useState<string[]>([]);
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [note, setNote] = useState("");
-  const [saving,setSaving]=useState(false);
-  const [saveError,setSaveError]=useState("");
+  const [open, setOpen] = useState<Record<OptionalKey, boolean>>({ symptoms: false, sleep: false, movement: false, nourishment: false, journal: false });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
-    if (visible) {
-      setSaveError("");
-      setMoods(initialLog?.moods ?? []);
-      setEnergy(initialLog?.energy ? ENERGY_LEVELS[initialLog.energy - 1] ?? "" : "");
-      setSleep(initialLog?.sleep ?? "");
-      setMovement(initialLog?.movement ?? []);
-      setNourishment(initialLog?.nourishment ?? []);
-      setSymptoms(initialLog?.symptoms ?? []);
-      setNote(initialLog?.notes ?? "");
-
-      Animated.parallel([
-        Animated.spring(slideAnim, {
-          toValue: 1,
-          useNativeDriver: true,
-          damping: 22,
-          mass: 0.85,
-          stiffness: 260,
-        }),
-        Animated.timing(backdropAnim, {
-          toValue: 1,
-          duration: 280,
-          useNativeDriver: true,
-          easing: Easing.out(Easing.ease),
-        }),
-      ]).start();
-    } else {
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 0,
-          duration: 220,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropAnim, {
-          toValue: 0,
-          duration: 220,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    }
+    if (!visible) return;
+    setSaveError("");
+    setSaved(false);
+    setMoods(initialLog?.moods ?? []);
+    setEnergy(initialLog?.energy ? ENERGY_LEVELS[initialLog.energy - 1] ?? "" : "");
+    setSleep(initialLog?.sleep ?? "");
+    setMovement(initialLog?.movement ?? []);
+    setNourishment(initialLog?.nourishment ?? []);
+    setSymptoms(initialLog?.symptoms ?? []);
+    setNote(initialLog?.notes ?? "");
+    // A section that already holds something opens, so nothing saved is hidden.
+    setOpen({
+      symptoms: !!initialLog?.symptoms?.length,
+      sleep: !!initialLog?.sleep,
+      movement: !!initialLog?.movement?.length,
+      nourishment: !!initialLog?.nourishment?.length,
+      journal: !!initialLog?.notes?.trim(),
+    });
   }, [visible, initialLog]);
-
-  const translateY = slideAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [700, 0],
-  });
 
   const toggle = (arr: string[], val: string) =>
     arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
 
   const handleSave = async () => {
-    if(saving) return;
-    setSaving(true);setSaveError("");
+    if (saving) return;
+    setSaving(true); setSaveError("");
     try {
-      await onSave({moods,energy:energy?ENERGY_LEVELS.indexOf(energy)+1:undefined,sleep:sleep||undefined,movement,nourishment,symptoms,notes:note.trim()});
+      await onSave({ moods, energy: energy ? ENERGY_LEVELS.indexOf(energy) + 1 : undefined, sleep: sleep || undefined, movement, nourishment, symptoms, notes: note.trim() });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      onClose();
-    } catch(error) { setSaveError(error instanceof Error && error.message==="MOONII_LOG_SYNC_FAILED"?completionLabel(language,"syncFailed"):onboardingText(language,"genericError")); }
-    finally {setSaving(false);}
+      setSaved(true);
+      setTimeout(onClose, 650);
+    } catch (error) {
+      setSaveError(error instanceof Error && error.message === "MOONII_LOG_SYNC_FAILED" ? completionLabel(language, "syncFailed") : onboardingText(language, "genericError"));
+    } finally {
+      setSaving(false);
+    }
   };
 
+  const day = date ?? localDateKey();
+  const isToday = day === localDateKey();
+  const heading = isToday ? logGreeting(language) : (title ?? longDate(day, language));
+  const pillText = [translate(language, phase), cycleDay ? beta(language, "cycleDayShort", { day: cycleDay }) : null].filter(Boolean).join(" · ");
+  const card = [styles.tlCard, { shadowColor: t.accent }];
+
+
   return (
-    <Modal
-      transparent
-      visible={visible}
-      animationType="none"
-      onRequestClose={onClose}
-    >
-      <Animated.View style={[styles.backdrop, { opacity: backdropAnim }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-      </Animated.View>
-
-      <Animated.View
-        style={[
-          styles.sheet,
-          { transform: [{ translateY }], paddingBottom: insets.bottom + 24 },
-          null,
-        ]}
-      >
-        <View style={[styles.handle, { backgroundColor: PHASE_THEME[phase].pill }]} />
-
-        <View style={styles.sheetHeader}>
-          <Text style={[styles.sheetTitle, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{title ?? translate(language, "today_log")}</Text>
-          <TouchableOpacity
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={translate(language, "cancel")}
-            style={[styles.closeBtn, { backgroundColor: PHASE_THEME[phase].soft }]}
-            activeOpacity={0.7}
-          >
-            <Feather name="x" size={18} color={PHASE_THEME[phase].ink} />
-          </TouchableOpacity>
-        </View>
-
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View style={[styles.tlPage, { backgroundColor: t.bg }]}>
         <ScrollView
+          testID="daily-log-page"
           showsVerticalScrollIndicator={false}
-          style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: insets.bottom + 110, paddingHorizontal: 20, width: "100%", maxWidth: 520, alignSelf: "center" }}
         >
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "feeling")}</Text>
-
-          <View style={styles.moodGrid}>
-            {MOODS.map((m) => (
-              <MoodChip
-                key={m.id}
-                mood={m}
-                language={language}
-                selected={moods.includes(m.id)}
-                phaseColor={phaseColor}
-                phase={phase}
-                onPress={() => setMoods((prev) => toggle(prev, m.id))}
-              />
-            ))}
+          <View style={[styles.tlHeader, rtl && { flexDirection: "row-reverse" }]}>
+            <TouchableOpacity
+              testID="daily-log-close"
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel={translate(language, "cancel")}
+              style={[styles.tlBack, { shadowColor: t.accent }]}
+              activeOpacity={0.75}
+            >
+              <Feather name={rtl ? "chevron-right" : "chevron-left"} size={20} color={BASE_THEME.dark} />
+            </TouchableOpacity>
+            <Text style={styles.tlPageTitle}>{beta(language, "logPageTitle")}</Text>
+            <View style={{ width: 38 }} />
           </View>
 
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "energy")}</Text>
+          <Text style={[styles.tlGreeting, rtlText]}>{heading}</Text>
+          {isToday ? <Text style={[styles.tlDate, rtlText]}>{longDate(day, language)}</Text> : null}
+          <View style={[styles.tlPhasePill, { backgroundColor: t.pill }, rtl && { alignSelf: "flex-end", flexDirection: "row-reverse" }]}>
+            <View style={[styles.tlPhaseDot, { backgroundColor: t.accent }]} />
+            <Text style={styles.tlPhasePillText}>{pillText}</Text>
+          </View>
 
-          <DraggableSlider
-            options={ENERGY_LEVELS}
-            selected={energy}
-            phaseColor={phaseColor}
-            phase={phase}
-            language={language}
-            rtl={isRTL(language)}
-            onChange={(value) => setEnergy(value)}
-          />
+          <Text style={[styles.tlSecLabel, rtlText]}>{translate(language, "feeling")}</Text>
+          <View style={card}>
+            <Text style={[styles.tlCardSub, rtlText]}>{beta(language, "logFeelingHint")}</Text>
+            <View style={[styles.tlMoodGrid, rtl && { flexDirection: "row-reverse" }]}>
+              {MOODS.map((m) => (
+                <MoodChip
+                  key={m.id}
+                  mood={m}
+                  language={language}
+                  selected={moods.includes(m.id)}
+                  phaseColor={phaseColor}
+                  phase={phase}
+                  onPress={() => setMoods((prev) => toggle(prev, m.id))}
+                />
+              ))}
+            </View>
+          </View>
 
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "sleep")}</Text>
+          <Text style={[styles.tlSecLabel, rtlText]}>{translate(language, "energy")}</Text>
+          <View style={card}>
+            <Text style={[styles.tlCardSub, rtlText]}>{beta(language, "logEnergyHint")}</Text>
+            <DraggableSlider options={ENERGY_LEVELS} selected={energy} phaseColor={phaseColor} phase={phase} language={language} rtl={rtl} onChange={setEnergy} />
+          </View>
 
-          <DraggableSlider
-            options={SLEEP_OPTIONS}
-            selected={sleep}
-            phaseColor={phaseColor}
-            phase={phase}
-            language={language}
-            rtl={isRTL(language)}
-            onChange={(value) => setSleep(value)}
-          />
-
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "movement")}</Text>
-
-          <ChipRow
-            options={MOVEMENT_OPTIONS}
-            language={language}
-            selected={movement}
-            phaseColor={phaseColor}
-            phase={phase}
-            onPress={(v) => setMovement((prev) => toggle(prev, v))}
-          />
-
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "nourishment")}</Text>
-
-          <ChipRow
-            options={NOURISHMENT_OPTIONS}
-            language={language}
-            selected={nourishment}
-            phaseColor={phaseColor}
-            phase={phase}
-            onPress={(v) => setNourishment((prev) => toggle(prev, v))}
-          />
-
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "symptoms")}</Text>
-
-          <ChipRow
-            options={SYMPTOM_OPTIONS}
-            language={language}
-            selected={symptoms}
-            phaseColor={phaseColor}
-            phase={phase}
-            onPress={(v) =>
-              setSymptoms((prev) =>
-                v === "None"
-                  ? prev.includes("None")
-                    ? []
-                    : ["None"]
-                  : toggle(
-                      prev.filter((x) => x !== "None"),
-                      v,
-                    ),
-              )
-            }
-          />
-
-          <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "anything")}</Text>
-
-          <View style={[styles.noteWrap, { backgroundColor: PHASE_THEME[phase].bg, borderColor: PHASE_THEME[phase].pill }]}>
+          <Text style={[styles.tlSecLabel, rtlText]}>{beta(language, "logOptional")}</Text>
+          <LogSection id="symptoms" icon="edit-2" label={beta(language, "logSymptoms")} isOpen={open.symptoms} onToggle={() => setOpen((o) => ({ ...o, symptoms: !o.symptoms }))} rtl={rtl} shadowColor={t.accent}>
+            <ChipRow
+              options={SYMPTOM_OPTIONS}
+              language={language}
+              selected={symptoms}
+              phaseColor={phaseColor}
+              phase={phase}
+              onPress={(v) => setSymptoms((prev) => (v === "None" ? (prev.includes("None") ? [] : ["None"]) : toggle(prev.filter((x) => x !== "None"), v)))}
+            />
+          </LogSection>
+          <LogSection id="sleep" icon="moon" label={beta(language, "logSleep")} isOpen={open.sleep} onToggle={() => setOpen((o) => ({ ...o, sleep: !o.sleep }))} rtl={rtl} shadowColor={t.accent}>
+            <Text style={[styles.tlCardSub, rtlText]}>{beta(language, "logSleepHint")}</Text>
+            <DraggableSlider options={SLEEP_OPTIONS} selected={sleep} phaseColor={phaseColor} phase={phase} language={language} rtl={rtl} onChange={setSleep} />
+          </LogSection>
+          <LogSection id="movement" icon="activity" label={translate(language, "movement")} isOpen={open.movement} onToggle={() => setOpen((o) => ({ ...o, movement: !o.movement }))} rtl={rtl} shadowColor={t.accent}>
+            <ChipRow options={MOVEMENT_OPTIONS} language={language} selected={movement} phaseColor={phaseColor} phase={phase} onPress={(v) => setMovement((prev) => toggle(prev, v))} />
+          </LogSection>
+          <LogSection id="nourishment" icon="coffee" label={translate(language, "nourishment")} isOpen={open.nourishment} onToggle={() => setOpen((o) => ({ ...o, nourishment: !o.nourishment }))} rtl={rtl} shadowColor={t.accent}>
+            <ChipRow options={NOURISHMENT_OPTIONS} language={language} selected={nourishment} phaseColor={phaseColor} phase={phase} onPress={(v) => setNourishment((prev) => toggle(prev, v))} />
+          </LogSection>
+          <LogSection id="journal" icon="file-text" label={beta(language, "logJournal")} isOpen={open.journal} onToggle={() => setOpen((o) => ({ ...o, journal: !o.journal }))} rtl={rtl} shadowColor={t.accent}>
+            <Text style={[styles.tlJournalPrompt, rtlText]}>{beta(language, "logJournalPrompt")}</Text>
             <TextInput
               testID="daily-log-note"
-              style={[styles.noteInput, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}
+              style={[styles.noteInput, Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null, rtlText]}
               value={note}
               onChangeText={setNote}
               placeholder={translate(language, "note_placeholder")}
               placeholderTextColor={BASE_THEME.muted}
               multiline
-              numberOfLines={3}
+              numberOfLines={5}
               textAlignVertical="top"
             />
-          </View>
+          </LogSection>
 
-          {saveError?<Text accessibilityRole="alert" style={{color:BASE_THEME.ink,fontFamily:FONT_BODY,marginBottom:10}}>{saveError}</Text>:null}
+          {saveError ? <Text accessibilityRole="alert" style={[styles.tlError, rtlText]}>{saveError}</Text> : null}
+        </ScrollView>
+
+        <View pointerEvents="box-none" style={[styles.tlSaveWrap, { paddingBottom: insets.bottom + 22 }]}>
           <TouchableOpacity
             testID="daily-log-save"
             disabled={saving}
-            style={[styles.saveBtn, { backgroundColor: phaseColor,opacity:saving?0.5:1 }]}
+            style={[styles.tlSaveBtn, { backgroundColor: phaseColor, shadowColor: phaseColor, opacity: saving ? 0.6 : 1 }]}
             onPress={handleSave}
             activeOpacity={0.85}
           >
-            <Text style={[styles.saveBtnText, isRTL(language) ? { textAlign: "center", writingDirection: "rtl" } : null]}>{saveLabel ?? translate(language, "save_log")}</Text>
+            <Text style={styles.saveBtnText}>{saved ? `✓  ${beta(language, "logSaved")}` : (saveLabel ?? translate(language, "save_log"))}</Text>
           </TouchableOpacity>
-        </ScrollView>
-      </Animated.View>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -1089,6 +1092,7 @@ export default function HomeScreen() {
         onClose={() => setModalVisible(false)}
         onSave={handleSave}
         initialLog={existingLog}
+        cycleDay={cycleDay}
       />
     </View>
   );
@@ -1406,6 +1410,28 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
 
+  // ── Today's Log page (Log page design, brand deck colours) ──
+  tlPage: { flex: 1 },
+  tlHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 },
+  tlBack: { width: 38, height: 38, borderRadius: 19, backgroundColor: "#FFFDF8", borderWidth: 1, borderColor: "rgba(255,255,255,0.9)", alignItems: "center", justifyContent: "center", shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  tlPageTitle: { fontFamily: FONT_BRAND, fontSize: 26, color: BASE_THEME.dark, letterSpacing: 1 },
+  tlGreeting: { fontFamily: FONT_HEADING, fontSize: 32, color: BASE_THEME.dark, marginBottom: 2 },
+  tlDate: { fontFamily: FONT_BODY, fontSize: 13, color: BASE_THEME.muted, marginBottom: 14 },
+  tlPhasePill: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderRadius: 50, paddingVertical: 6, paddingHorizontal: 14, marginTop: 4, marginBottom: 26 },
+  tlPhaseDot: { width: 7, height: 7, borderRadius: 4 },
+  tlPhasePillText: { fontFamily: FONT_BOLD, fontSize: 11, color: BASE_THEME.dark },
+  tlSecLabel: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase", color: BASE_THEME.muted, marginBottom: 10, marginLeft: 2 },
+  tlCard: { backgroundColor: "rgba(255,253,248,0.96)", borderRadius: 20, borderWidth: 1, borderColor: "rgba(255,255,255,0.92)", padding: 18, marginBottom: 20, shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  tlCardSub: { fontFamily: FONT_BODY, fontStyle: "italic", fontSize: 12, color: BASE_THEME.muted, marginBottom: 14, lineHeight: 18 },
+  tlMoodGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tlOptRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 15, paddingHorizontal: 18, backgroundColor: "rgba(255,253,248,0.96)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.9)", marginBottom: 8, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  tlOptLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
+  tlOptLabel: { fontFamily: FONT_MEDIUM, fontSize: 14, color: BASE_THEME.dark },
+  tlOptBody: { backgroundColor: "rgba(255,253,248,0.96)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.9)", padding: 16, marginBottom: 10, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  tlJournalPrompt: { fontFamily: FONT_BODY, fontStyle: "italic", fontSize: 13, color: BASE_THEME.muted, marginBottom: 10, lineHeight: 20 },
+  tlError: { color: BASE_THEME.ink, fontFamily: FONT_BODY, marginTop: 10 },
+  tlSaveWrap: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, alignItems: "center" },
+  tlSaveBtn: { width: "100%", maxWidth: 472, paddingVertical: 17, borderRadius: 50, alignItems: "center", shadowOpacity: 0.28, shadowRadius: 18, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(26,16,21,0.5)",
@@ -1474,20 +1500,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     marginBottom: 4,
   },
+  // Mood tiles: four to a row, icon above the word (Log page design).
   moodChip: {
-    flexDirection: "row",
+    width: "22.5%",
+    flexGrow: 1,
     alignItems: "center",
     gap: 6,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 50,
+    paddingVertical: 11,
+    paddingHorizontal: 4,
+    borderRadius: 14,
     backgroundColor: BASE_THEME.bg,
-    borderWidth: 1,
-    borderColor: BASE_THEME.pill,
+    borderWidth: 1.5,
+    borderColor: "transparent",
   },
   moodChipText: {
-    fontFamily: FONT_BODY,
-    fontSize: 12,
+    fontFamily: FONT_MEDIUM,
+    fontSize: 10,
+    textAlign: "center",
   },
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
   // The track spans exactly between the first and last label centres (10%
@@ -1506,7 +1535,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    paddingHorizontal: 24,
+    paddingHorizontal: 0,
     marginBottom: 4,
   },
   chip: {

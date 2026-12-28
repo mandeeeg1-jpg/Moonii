@@ -72,6 +72,7 @@ test("privacy, daily reminder and past log deletion",async({page})=>{
  await page.getByTestId("home-reminders").click();
  await expect(page.getByTestId("open-notification-settings")).toBeVisible();
  await page.getByTestId("reminder-check-in").click();
+ await page.getByTestId("log-opt-journal").click();
  await expect(page.getByTestId("daily-log-note")).toBeVisible();
  await openDay(page,previous);
  await page.getByTestId("day-card-delete").click();
