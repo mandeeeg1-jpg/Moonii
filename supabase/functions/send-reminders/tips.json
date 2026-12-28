@@ -1,0 +1,728 @@
+[
+ {
+  "id": "NO-M-001",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "Ginger and turmeric tea today — fresh or dried. Both genuinely calm inflammation, not just warm you up."
+ },
+ {
+  "id": "NO-M-002",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "Prioritise iron-rich foods today — spinach, red meat, lentils, beans. Even a small amount helps, and it builds over the days you keep it up."
+ },
+ {
+  "id": "NO-M-003",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "A banana today — for the bloating and the mood, both at once. One of the most useful snacks for exactly this week."
+ },
+ {
+  "id": "NO-M-004",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "Warming, hearty food today — soups, stews and dahls. Cooked, warm food goes down easier this week than anything raw or cold."
+ },
+ {
+  "id": "NO-M-005",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "A square or two of good dark chocolate today is genuinely nourishing. It's one of the richest food sources of magnesium — which your body is genuinely asking for right now."
+ },
+ {
+  "id": "NO-M-006",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "A magnesium glycinate supplement before bed tonight. The most absorbable form, and the gentlest on your digestion."
+ },
+ {
+  "id": "NO-M-007",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "A mixed handful of flax (alsi) and sesame (til) seeds today. Together, working against the ache."
+ },
+ {
+  "id": "NO-M-008",
+  "pillar": "Nourishment",
+  "phase": "menstrual",
+  "nudge": "Ashwagandha in warm milk tonight — a small, consistent habit worth starting. One of Ayurveda's most trusted remedies for low energy and rest. The research backs it up too."
+ },
+ {
+  "id": "NO-F-001",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Cauliflower, cabbage, mustard greens — this week, lean into them. They help your liver clear out oestrogen once your body's done using it."
+ },
+ {
+  "id": "NO-F-002",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "A cup of spearmint tea today — pudina, if that's the word you know it by. Small, steady support if PCOS is part of your story."
+ },
+ {
+  "id": "NO-F-003",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Something fermented today — curd, lassi, or a good pickle (achar). Your gut and your hormones are more connected than they might seem."
+ },
+ {
+  "id": "NO-F-004",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Pumpkin seeds, chickpeas, cashews today — zinc, quietly at work.\nYour body is doing real repair this week. This helps it along."
+ },
+ {
+  "id": "NO-F-005",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Protein at each meal this week — eggs, fish, legumes, tofu, paneer. Your body is building right now. Give it the raw material."
+ },
+ {
+  "id": "NO-F-006",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Tulsi tea today — easy to find, easy to love. A gentle lift for a phase that's already rebuilding."
+ },
+ {
+  "id": "NO-F-007",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Spinach, broccoli, edamame, lentils — folate today. It supports your body's renewal process, right when it's rebuilding."
+ },
+ {
+  "id": "NO-F-008",
+  "pillar": "Nourishment",
+  "phase": "follicular",
+  "nudge": "Beans, lentils, sweet potato, almonds today — especially useful if PCOS is part of your story. Steadier blood sugar starts here."
+ },
+ {
+  "id": "NO-O-001",
+  "pillar": "Nourishment",
+  "phase": "ovulatory",
+  "nudge": "Jamun, amla, and pomegranate - Colourful, simple, and genuinely good for you — jamun, amla or pomegranate today."
+ },
+ {
+  "id": "NO-O-002",
+  "pillar": "Nourishment",
+  "phase": "ovulatory",
+  "nudge": "Triphala before bed tonight — half a teaspoon in warm water. One of Ayurveda's most enduring formulas. Gentle, effective and well-timed."
+ },
+ {
+  "id": "NO-O-003",
+  "pillar": "Nourishment",
+  "phase": "ovulatory",
+  "nudge": "Complex carbs. Millets, sweet potato, or brown rice today — complex carbs that sustain rather than spike."
+ },
+ {
+  "id": "NO-O-004",
+  "pillar": "Nourishment",
+  "phase": "ovulatory",
+  "nudge": "Avocado today — on toast, in a salad, however you like it. Simple, satisfying, and genuinely good for you this week."
+ },
+ {
+  "id": "NO-O-005",
+  "pillar": "Nourishment",
+  "phase": "ovulatory",
+  "nudge": "Rose or hibiscus tea today — beautiful, and it works. Some things deserve to be chosen just because they're lovely."
+ },
+ {
+  "id": "NO-O-006",
+  "pillar": "Nourishment",
+  "phase": "ovulatory",
+  "nudge": "Drink well today — water, coconut water, or lemon water with a pinch of salt. Staying hydrated helps you feel your best this week."
+ },
+ {
+  "id": "NO-L-001",
+  "pillar": "Nourishment",
+  "phase": "luteal",
+  "nudge": "A small pinch of saffron in your food or a warm drink this week. Recent research suggests it supports mood more than people realise"
+ },
+ {
+  "id": "NO-L-002",
+  "pillar": "Nourishment",
+  "phase": "luteal",
+  "nudge": "Walnuts and pumpkin seeds today — one small handful of omega-3 and zinc, taken together, is preemptive care."
+ },
+ {
+  "id": "NO-L-003",
+  "pillar": "Nourishment",
+  "phase": "luteal",
+  "nudge": "Banana, salmon, chickpeas, pistachios — vitamin B6 today. It plays a direct role in the chemistry behind how steady you feel this week."
+ },
+ {
+  "id": "NO-L-004",
+  "pillar": "Nourishment",
+  "phase": "luteal",
+  "nudge": "Dark chocolate, almonds, spinach, avocado — magnesium in whatever form suits you today."
+ },
+ {
+  "id": "NO-L-005",
+  "pillar": "Nourishment",
+  "phase": "luteal",
+  "nudge": "Chamomile tea before bed — one or two cups, half an hour before you sleep."
+ },
+ {
+  "id": "MO-M-001",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Lie with your legs up the wall for ten minutes, a folded blanket under your hips."
+ },
+ {
+  "id": "MO-M-002",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Twenty minutes of yin yoga tonight: a few floor poses, each held for three to five minutes."
+ },
+ {
+  "id": "MO-M-003",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Rest in child’s pose with a cushion or folded blanket under your belly, for as long as feels good."
+ },
+ {
+  "id": "MO-M-004",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Five minutes of slow cat-cow on all fours: arch as you breathe in, round as you breathe out."
+ },
+ {
+  "id": "MO-M-005",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Press the point three finger-widths above your inner ankle bone, just behind the shin, in firm circles for two minutes each side."
+ },
+ {
+  "id": "MO-M-006",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Warm a little oil in your hands and massage your lower belly in slow clockwise circles for five minutes."
+ },
+ {
+  "id": "MO-M-007",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Take a slow twenty-minute walk after dinner, with no pace to hit."
+ },
+ {
+  "id": "MO-F-001",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Book the class you’ve been curious about this week: climbing, a dance style, anything new."
+ },
+ {
+  "id": "MO-F-002",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Go for a run somewhere you genuinely enjoy being, at a pace that feels good."
+ },
+ {
+  "id": "MO-F-003",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Twenty minutes of qigong this morning: slow, flowing movements in time with your breath."
+ },
+ {
+  "id": "MO-F-004",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Put on three songs you love and dance freely in your space."
+ },
+ {
+  "id": "MO-F-005",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "If you’ve been meaning to start strength training, begin this week with light weights and simple moves."
+ },
+ {
+  "id": "MO-F-006",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Try fifteen minutes of belly dancing at home: a class, a video, or just slow hip circles to music."
+ },
+ {
+  "id": "MO-F-007",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Fit in a Pilates session this week, mat or reformer, whatever you can get to."
+ },
+ {
+  "id": "MO-F-008",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Before your shower, massage warm oil into your skin with long strokes for five to ten minutes."
+ },
+ {
+  "id": "MO-O-001",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "If you feel strong this week, go for a more ambitious session: a heavier weight, a faster pace, a personal best."
+ },
+ {
+  "id": "MO-O-002",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Take a group class or train with a friend this week."
+ },
+ {
+  "id": "MO-O-003",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Give yourself an extra five minutes of warm-up before any intense session this week."
+ },
+ {
+  "id": "MO-O-004",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Go full out in a high-energy dance class: Bollywood, Afrobeats, salsa, whatever makes you grin."
+ },
+ {
+  "id": "MO-O-005",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Swim lengths today, as many as feel good."
+ },
+ {
+  "id": "MO-O-006",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Try a kickboxing or boxing fitness class this week."
+ },
+ {
+  "id": "MO-O-007",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "For a tension headache, press the webbing between your thumb and index finger in firm circles for one to two minutes each hand."
+ },
+ {
+  "id": "MO-L-001",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Take a slow walk somewhere you find beautiful, for at least fifteen minutes."
+ },
+ {
+  "id": "MO-L-002",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Try a restorative yoga session tonight: a few supported poses, held for several minutes each."
+ },
+ {
+  "id": "MO-L-003",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Stretch your hip flexors for three minutes each side: kneel in a gentle lunge and breathe into the front of your hip."
+ },
+ {
+  "id": "MO-L-004",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "If energy is low, do half your usual workout, or swap it for something gentle."
+ },
+ {
+  "id": "MO-L-005",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Fifteen minutes of tai chi: slow, continuous movement, no targets."
+ },
+ {
+  "id": "MO-M-008",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Lie in reclined butterfly tonight — soles of your feet together, cushions under each knee, hands on your belly."
+ },
+ {
+  "id": "MO-M-009",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Cancel the workout you don't want to do. Replace it with nothing."
+ },
+ {
+  "id": "MO-M-010",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Warm some oil and massage your feet before bed — slow circles on the soles, between each toe."
+ },
+ {
+  "id": "MO-M-011",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Roll a tennis ball slowly under each foot for three minutes while sitting down."
+ },
+ {
+  "id": "MO-M-012",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Ten minutes of slow tai chi this morning — just the opening form, repeated gently."
+ },
+ {
+  "id": "MO-M-013",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Place both hands on your lower back, over the sacrum, and press in slow circles for three minutes."
+ },
+ {
+  "id": "MO-M-014",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Eat something warm and nourishing, then do nothing for thirty minutes. Intentionally."
+ },
+ {
+  "id": "MO-M-015",
+  "pillar": "Movement",
+  "phase": "menstrual",
+  "nudge": "Five minutes of slow spinal twists on the floor — knees to one side, then the other, breathing into each turn."
+ },
+ {
+  "id": "MO-F-009",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Freestyle dance for fifteen minutes today — no steps, no mirror, just your body and the music."
+ },
+ {
+  "id": "MO-F-010",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "A twenty-minute tai chi session this morning — let the movements get a little bigger and bolder than last week."
+ },
+ {
+  "id": "MO-F-011",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "A Pilates core session today — focus on the deep muscles that hold everything together."
+ },
+ {
+  "id": "MO-F-012",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "A vinyasa flow class this week — let the pace match your rising energy."
+ },
+ {
+  "id": "MO-F-013",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Try a dance style you have never done before — Afrobeats, salsa, contemporary, anything that makes you curious."
+ },
+ {
+  "id": "MO-F-014",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Sun salutations this morning — start with three and add more if your body asks for them."
+ },
+ {
+  "id": "MO-F-015",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "Put together a playlist that makes you want to move and dance through it while you get ready this morning."
+ },
+ {
+  "id": "MO-F-016",
+  "pillar": "Movement",
+  "phase": "follicular",
+  "nudge": "A Pilates reformer class if you can get to one — or a mat class with resistance bands at home."
+ },
+ {
+  "id": "MO-O-008",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "A power yoga class today — the kind that makes you sweat and feel alive."
+ },
+ {
+  "id": "MO-O-009",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Advanced Pilates today — longer holds, deeper control, more challenging progressions."
+ },
+ {
+  "id": "MO-O-010",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "A high-energy dance class with others — the shared joy is part of the workout."
+ },
+ {
+  "id": "MO-O-011",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Tai chi in the park today — take the practice outside where there is space and sky."
+ },
+ {
+  "id": "MO-O-012",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Try an arm balance or inversion you have been working toward — today is a good day to attempt it."
+ },
+ {
+  "id": "MO-O-013",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Use a foam roller on your legs and back for ten minutes after today's workout."
+ },
+ {
+  "id": "MO-O-014",
+  "pillar": "Movement",
+  "phase": "ovulatory",
+  "nudge": "Pair Pilates with a cardio session today — the combination suits where your body is."
+ },
+ {
+  "id": "MO-L-006",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Ten minutes of full-body stretching before bed — shoulders, hips, hamstrings, calves."
+ },
+ {
+  "id": "MO-L-007",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Stretch your chest and shoulders today — stand in a doorway, arms wide, and lean gently through."
+ },
+ {
+  "id": "MO-L-008",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Tai chi this evening — slow it right down, let each movement take twice as long as usual."
+ },
+ {
+  "id": "MO-L-009",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "Yoga nidra tonight — lie down, close your eyes, and let a guided session carry you."
+ },
+ {
+  "id": "MO-L-010",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "A gentle mat Pilates session today — slow tempo, fewer reps, full attention on form."
+ },
+ {
+  "id": "MO-L-011",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "A figure-four stretch for your glutes and outer hips — three minutes each side, lying on your back."
+ },
+ {
+  "id": "MO-L-012",
+  "pillar": "Movement",
+  "phase": "luteal",
+  "nudge": "A supported bridge pose with a block or cushion under your sacrum, for five quiet minutes."
+ },
+ {
+  "id": "MI-M-001",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Hand on your belly, five slow breaths into it — let it rise before your chest does."
+ },
+ {
+  "id": "MI-M-002",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Breathe in for four, out for eight — five rounds before bed."
+ },
+ {
+  "id": "MI-M-003",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Five minutes of writing, no editing — whatever’s there, straight onto the page."
+ },
+ {
+  "id": "MI-M-004",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Lavender this evening — a candle, incense, or a few drops of oil on a tissue by your pillow."
+ },
+ {
+  "id": "MI-M-005",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Cross one thing off your list today — on purpose, not because you forgot."
+ },
+ {
+  "id": "MI-M-006",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Rose or clary sage tonight — as incense, a candle, or a few drops of oil in a warm bath."
+ },
+ {
+  "id": "MI-M-007",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Twenty minutes among trees today — a park, a garden, any green space you can reach."
+ },
+ {
+  "id": "MI-M-008",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Plan a quiet evening in tonight — phone down, something warm, nowhere to be."
+ },
+ {
+  "id": "MI-M-009",
+  "pillar": "Mind",
+  "phase": "menstrual",
+  "nudge": "Lie down this evening and follow a 15-minute yoga nidra recording, with nothing to do but listen."
+ },
+ {
+  "id": "MI-F-001",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Thirty quick, sharp exhales through your nose this morning — let the inhale take care of itself."
+ },
+ {
+  "id": "MI-F-002",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Three quick sips of breath as your arms swing up, then a big “haa” out as you fold forward. Five rounds."
+ },
+ {
+  "id": "MI-F-003",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Start the thing you’ve been meaning to begin — even just the first small step today."
+ },
+ {
+  "id": "MI-F-004",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Ten minutes this morning: write one goal for the next two weeks, and the three steps to get there."
+ },
+ {
+  "id": "MI-F-005",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Brainstorm on paper for ten minutes — every idea goes down, none get crossed out."
+ },
+ {
+  "id": "MI-F-006",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Peppermint or citrus this morning — a candle, a diffuser, or a sniff of fresh orange peel."
+ },
+ {
+  "id": "MI-F-007",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Rosemary while you work today — a sprig in hot water, a candle or a diffuser."
+ },
+ {
+  "id": "MI-F-008",
+  "pillar": "Mind",
+  "phase": "follicular",
+  "nudge": "Light a candle at arm’s length and rest your gaze on the flame for three minutes, blinking whenever you need to."
+ },
+ {
+  "id": "MI-O-001",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Alternate nostril breathing for three minutes — a reset for a busy, buzzing head."
+ },
+ {
+  "id": "MI-O-002",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Lion’s breath, three times: breathe in deeply, open your mouth wide, stick out your tongue and let a loud “haaa” go."
+ },
+ {
+  "id": "MI-O-003",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Have the important conversation this week — the pitch, the request, the thing you’ve been wanting to say."
+ },
+ {
+  "id": "MI-O-004",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Jasmine or ylang ylang this evening — a candle, incense, or a few drops of oil on a tissue."
+ },
+ {
+  "id": "MI-O-005",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Leave a note for your future self today — a voice memo or a few lines on what you know you’re capable of."
+ },
+ {
+  "id": "MI-O-006",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Make plans with the people who leave you feeling most like yourself."
+ },
+ {
+  "id": "MI-O-007",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Frankincense this evening — a grounding scent to settle a busy, full week."
+ },
+ {
+  "id": "MI-O-008",
+  "pillar": "Mind",
+  "phase": "ovulatory",
+  "nudge": "Five minutes of kind wishes: silently wish someone you love to be happy and well, then someone you find difficult, then yourself."
+ },
+ {
+  "id": "MI-L-001",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Box breathing when your head feels scattered: in for four, hold for four, out for four, hold for four."
+ },
+ {
+  "id": "MI-L-002",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Two short breaths in through your nose, one long sigh out through your mouth. Five minutes."
+ },
+ {
+  "id": "MI-L-003",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Humming bee breath: breathe in, then hum softly all the way through the out-breath. Five rounds, eyes closed."
+ },
+ {
+  "id": "MI-L-004",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "4-7-8 breathing in bed tonight: in for four, hold for seven, out for eight."
+ },
+ {
+  "id": "MI-L-005",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Finish one small thing you’ve been carrying around — and enjoy ticking it off."
+ },
+ {
+  "id": "MI-L-006",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "When irritation flares, take three slow breaths before you reply."
+ },
+ {
+  "id": "MI-L-007",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Tonight, write two short lists: what I’m feeling, and what’s actually true."
+ },
+ {
+  "id": "MI-L-008",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Cedarwood or bergamot this evening — grounding scents for days that feel like a lot."
+ },
+ {
+  "id": "MI-L-009",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Write down three specific things you’re grateful for today — one sentence of detail for each."
+ },
+ {
+  "id": "MI-L-010",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Before sleep, tense each muscle group for five seconds, then let it go — feet to face."
+ },
+ {
+  "id": "MI-L-011",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Skip social media for one evening this week."
+ },
+ {
+  "id": "MI-L-012",
+  "pillar": "Mind",
+  "phase": "luteal",
+  "nudge": "Sit for five minutes and quietly name what comes up: “thinking,” “worrying,” “tired,” then let it pass."
+ }
+]

@@ -135,6 +135,7 @@ function AppTabs() {
       <Tabs.Screen name="discover" options={{ href: null }} />
       <Tabs.Screen name="welcome" options={{ href: null }} />
       <Tabs.Screen name="report" options={{ href: null }} />
+      <Tabs.Screen name="notifications" options={{ href: null }} />
       <Tabs.Screen name="auth-callback" options={{ href: null }} />
     </Tabs>
     </>
