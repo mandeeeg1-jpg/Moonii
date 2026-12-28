@@ -13,6 +13,11 @@ import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { Feather } from "@expo/vector-icons";
 import ConsentBoxes from "@/components/ConsentBoxes";
 import { NO_TICKS, allTicked, readPending, recordFor, savePending, type ConsentTicks } from "@/lib/consent";
+import { beta } from "@/lib/betaLabels";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+/** Set when a reset email is requested, so /auth-callback shows the new-password form. */
+export const PASSWORD_RESET_KEY = "moonii:password-reset";
 
 export default function AuthLanding({initialMode="signup",languageOverride}: {initialMode?:"signup"|"login";languageOverride?:string}={}) {
   const { settings } = useCycle();
@@ -181,6 +186,33 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     }
   }
 
+  async function forgotPassword() {
+    if (loading) return;
+    setError("");
+    setInfo("");
+    const trimmed = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError(beta(language, "resetEnterEmail"));
+      return;
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      setError(t("authNotConfigured"));
+      return;
+    }
+    setLoading(true);
+    try {
+      await rememberAuthLanguage(language);
+      await AsyncStorage.setItem(PASSWORD_RESET_KEY, String(Date.now())).catch(() => {});
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(trimmed, { redirectTo: authRedirectUrl() });
+      if (resetError) throw resetError;
+      setInfo(beta(language, "resetSent"));
+    } catch (caught: any) {
+      setError(caught?.message || t("authFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function continueWithProvider(provider:"google"|"apple") {
     if (loading) return;
     if (mode === "signup" && consentMissing()) return;
@@ -213,6 +245,15 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
 
   return (
     <ScrollView style={{flex:1,backgroundColor:"#fdf0f5"}} contentContainerStyle={[styles.screen,{flexGrow:1,flex:undefined}]} keyboardShouldPersistTaps="handled">
+      <TouchableOpacity
+        testID="auth-back"
+        accessibilityRole="button"
+        accessibilityLabel={beta(language, "back")}
+        onPress={() => router.replace({ pathname: "/discover", params: { lang: language } })}
+        style={[styles.back, rtl ? { right: 20 } : { left: 20 }]}
+      >
+        <Feather name={rtl ? "arrow-right" : "arrow-left"} size={20} color={BASE_THEME.dark} />
+      </TouchableOpacity>
       <View style={styles.brand}><BrandLockup large /></View>
       <View style={styles.content}>
         <Text style={[styles.title, rtl && styles.rtlDir]}>{t("authTitle")}</Text>
@@ -254,6 +295,12 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           </TouchableOpacity>
         </View>
 
+        {mode === "login" ? (
+          <TouchableOpacity testID="auth-forgot-password" accessibilityRole="button" onPress={forgotPassword} disabled={loading} style={[styles.forgot, rtl && { alignSelf: "flex-start" }]}>
+            <Text style={[styles.forgotText, rtl && styles.rtlDir]}>{beta(language, "forgotPassword")}</Text>
+          </TouchableOpacity>
+        ) : null}
+
         {mode === "signup" ? <ConsentBoxes ticks={ticks} onChange={changeTicks} showError={consentError} /> : null}
 
         <TouchableOpacity testID="auth-submit" style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
@@ -287,6 +334,15 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           </TouchableOpacity>
         ) : null}
         <Text style={[styles.footnote, rtl && styles.rtlDir]}>{t("authFootnote")}</Text>
+        <View style={[styles.legalLinks, rtl && { flexDirection: "row-reverse" }]}>
+          <TouchableOpacity testID="auth-privacy-policy" accessibilityRole="link" onPress={() => router.push({ pathname: "/privacy", params: { from: `/onboarding?mode=${mode}&lang=${language}` } })}>
+            <Text style={styles.legalLink}>{beta(language, "privacyPolicy")}</Text>
+          </TouchableOpacity>
+          <Text style={styles.legalDot}>·</Text>
+          <TouchableOpacity testID="auth-tester-agreement" accessibilityRole="link" onPress={() => router.push({ pathname: "/tester-agreement", params: { from: `/onboarding?mode=${mode}&lang=${language}` } })}>
+            <Text style={styles.legalLink}>{beta(language, "testerAgreement")}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </ScrollView>
   );
@@ -321,5 +377,11 @@ const styles = StyleSheet.create({
   info: { color: "#66695B", fontSize: 12, textAlign: "center", marginTop: 14 },
   resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: BASE_THEME.soft, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
   resendButtonText: { color: BASE_THEME.dark, fontSize: 14, fontWeight: "600" },
+  back: { position: "absolute", top: 24, width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", zIndex: 5 },
+  forgot: { alignSelf: "flex-end", paddingVertical: 4, marginTop: -4, marginBottom: 12 },
+  forgotText: { color: BASE_THEME.ink, fontSize: 13, fontWeight: "600" },
+  legalLinks: { flexDirection: "row", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 14 },
+  legalLink: { color: BASE_THEME.ink, fontSize: 12, fontWeight: "600", textDecorationLine: "underline" },
+  legalDot: { color: BASE_THEME.muted, fontSize: 12 },
   footnote: { color: BASE_THEME.muted, fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
 });

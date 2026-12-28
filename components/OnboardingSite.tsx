@@ -22,6 +22,8 @@ import type { Phase } from "@/context/CycleContext";
 import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import { phaseArc,phaseForCycleDay } from "@/lib/cycleCalendar";
 import { FONT_HEADING } from "@/lib/fonts";
+import { router } from "expo-router";
+import { beta } from "@/lib/betaLabels";
 
 // ─── Moonii onboarding site ──────────────────────────────────────────────────
 // The public landing/intro experience Mandeep asked for alongside the app.
@@ -233,41 +235,6 @@ export default function OnboardingSite({
                 color={BASE_THEME.muted}
               />
             </Pressable>
-            {langMenuOpen ? (
-              <View style={styles.langMenu}>
-                {LANGUAGES.map((item) => (
-                  <Pressable
-                    key={item.code}
-                    testID={`landing-lang-${item.code}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.label}
-                    accessibilityState={{ selected: language === item.code }}
-                    onPress={() => {
-                      onLanguageChange(item.code);
-                      setLangMenuOpen(false);
-                    }}
-                    style={({ pressed }) => [
-                      styles.langMenuItem,
-                      language === item.code && styles.langMenuItemActive,
-                      pressed && { opacity: 0.8 },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.langMenuItemText,
-                        language === item.code &&
-                          styles.langMenuItemTextActive,
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                    {language === item.code ? (
-                      <Feather name="check" size={15} color={BASE_THEME.accent} />
-                    ) : null}
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
           </View>
           <Pressable
             testID="landing-sign-in"
@@ -280,6 +247,43 @@ export default function OnboardingSite({
           </Pressable>
         </View>
       </View>
+
+      {langMenuOpen ? (
+        <View testID="landing-lang-panel" style={[styles.langMenu, rtl && { flexDirection: "row-reverse" }]}>
+          {LANGUAGES.map((item) => (
+            <Pressable
+              key={item.code}
+              testID={`landing-lang-${item.code}`}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: language === item.code }}
+              onPress={() => {
+                onLanguageChange(item.code);
+                setLangMenuOpen(false);
+              }}
+              style={({ pressed }) => [
+                styles.langMenuItem,
+                rtl && { flexDirection: "row-reverse" },
+                language === item.code && styles.langMenuItemActive,
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.langMenuItemText,
+                  language === item.code &&
+                    styles.langMenuItemTextActive,
+                ]}
+              >
+                {item.label}
+              </Text>
+              {language === item.code ? (
+                <Feather name="check" size={15} color={BASE_THEME.accent} />
+              ) : null}
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
 
       {/* Hero */}
       <View style={[styles.hero, wide && styles.heroWide]}>
@@ -519,6 +523,15 @@ export default function OnboardingSite({
           />
         </View>
         <Text style={styles.footerNote}>{t("footerNote")}</Text>
+        <View style={[styles.legalLinks, rtl && { flexDirection: "row-reverse" }]}>
+          <Pressable testID="landing-privacy-policy" accessibilityRole="link" onPress={() => router.push({ pathname: "/privacy", params: { from: `/discover?lang=${language}` } })}>
+            <Text style={styles.legalLink}>{beta(language, "privacyPolicy")}</Text>
+          </Pressable>
+          <Text style={styles.footerNote}>·</Text>
+          <Pressable testID="landing-tester-agreement" accessibilityRole="link" onPress={() => router.push({ pathname: "/tester-agreement", params: { from: `/discover?lang=${language}` } })}>
+            <Text style={styles.legalLink}>{beta(language, "testerAgreement")}</Text>
+          </Pressable>
+        </View>
       </FadeIn>
     </ScrollView>
   );
@@ -561,12 +574,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: BASE_THEME.dark,
   },
+  // Full-width panel under the header (not a pop-out pinned to the button),
+  // so it always fits a phone screen, left-to-right or right-to-left.
   langMenu: {
-    position: "absolute",
-    zIndex: 100,
-    top: 44,
-    right: 0,
-    width: 300,
+    alignSelf: "stretch",
+    marginTop: -20,
+    marginBottom: 24,
     flexDirection: "row",
     flexWrap: "wrap",
     borderRadius: 18,
@@ -582,6 +595,7 @@ const styles = StyleSheet.create({
   },
   langMenuItem: {
     flexBasis: "50%",
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -928,6 +942,8 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     marginBottom: 28,
   },
+  legalLinks: { flexDirection: "row", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 10, marginBottom: 8 },
+  legalLink: { fontFamily: "DMSans_500Medium", fontSize: 12, color: BASE_THEME.ink, textDecorationLine: "underline" },
   footerNote: {
     fontFamily: "DMSans_400Regular",
     fontSize: 11,

@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { beta } from "@/lib/betaLabels";
+import { PASSWORD_RESET_KEY } from "@/components/AuthLanding";
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { useCycle } from "@/context/CycleContext";
@@ -20,6 +23,12 @@ export default function AuthCallbackScreen() {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [retrying, setRetrying] = useState(false);
+  // Password reset: after the emailed link signs her in, ask for a new password.
+  const [resetting, setResetting] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetError, setResetError] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [nextRoute, setNextRoute] = useState<Parameters<typeof router.replace>[0]>("/");
 
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
   const error = Array.isArray(params.error) ? params.error[0] : params.error;
@@ -65,7 +74,13 @@ export default function AuthCallbackScreen() {
           const responses = (profile?.responses ?? {}) as Record<string, any>;
           const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
           const lang=await readAuthLanguage();
-          if(active)router.replace(saved.lastPeriodStart ? "/" : {pathname:"/onboarding",params:{lang:lang??language}});
+          const target = saved.lastPeriodStart ? "/" : {pathname:"/onboarding",params:{lang:lang??language}};
+          const resetAt = Number(await AsyncStorage.getItem(PASSWORD_RESET_KEY).catch(() => null));
+          if (resetAt && Date.now() - resetAt < 24 * 60 * 60 * 1000) {
+            if (active) { setNextRoute(target as never); setResetting(true); setLoading(false); setMessage(beta(lang ?? language, "newPasswordTitle")); }
+            return;
+          }
+          if(active)router.replace(target as never);
         }
       } catch (caught: any) {
         if (active) {
@@ -113,6 +128,40 @@ export default function AuthCallbackScreen() {
       setMessage(caught?.message || t("authGoogleFailed"));
       setRetrying(false);
     }
+  }
+
+  async function saveNewPassword() {
+    if (savingPassword || !supabase) return;
+    if (newPassword.length < 8) { setResetError(t("authPasswordShort")); return; }
+    setSavingPassword(true);
+    setResetError("");
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    setSavingPassword(false);
+    if (updateError) { setResetError(updateError.message); return; }
+    await AsyncStorage.removeItem(PASSWORD_RESET_KEY).catch(() => {});
+    setMessage(beta(language, "passwordUpdated"));
+    setTimeout(() => router.replace(nextRoute), 900);
+  }
+
+  if (resetting) {
+    return (
+      <View testID="reset-password" style={styles.container}>
+        <Text style={[styles.message, { fontSize: 20 }, rtl && { writingDirection: "rtl" }]}>{message}</Text>
+        <TextInput
+          testID="reset-password-input"
+          style={[styles.input, rtl && { textAlign: "right" }]}
+          placeholder={beta(language, "newPasswordPlaceholder")}
+          placeholderTextColor="#574C4E"
+          secureTextEntry
+          value={newPassword}
+          onChangeText={setNewPassword}
+        />
+        {resetError ? <Text accessibilityRole="alert" style={styles.errorText}>{resetError}</Text> : null}
+        <TouchableOpacity testID="reset-password-save" style={[styles.button, savingPassword && styles.buttonDisabled]} onPress={saveNewPassword} disabled={savingPassword}>
+          {savingPassword ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{beta(language, "savePassword")}</Text>}
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
@@ -173,4 +222,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   linkText: { color: "#7D5E69", fontWeight: "600", fontSize: 14 },
+  input: { width: "100%", maxWidth: 340, minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: "#F5E3E8", backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: "#20141C" },
+  errorText: { color: "#B42318", fontSize: 12, textAlign: "center" },
 });

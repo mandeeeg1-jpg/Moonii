@@ -76,7 +76,7 @@ function AppTabs() {
 
   return (
     <>
-    <InstallPrompt language={settings.language} />
+    <InstallPrompt language={settings.language} enabled={hasOnboarded} />
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,

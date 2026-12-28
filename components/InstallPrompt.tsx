@@ -1,29 +1,50 @@
 import React, { useEffect, useState } from "react";
-import { Modal, View, Text, Pressable, StyleSheet, ScrollView, Image, Platform } from "react-native";
+import { View, Text, Pressable, StyleSheet, ScrollView, Image, Platform } from "react-native";
 import { BASE_THEME, BRAND } from "@/lib/phaseTheme";
 import { beta, type BetaLabel } from "@/lib/betaLabels";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { canPromptInstall, installPlatform, isInstalled, isIosSafari, onInstallAvailabilityChange, promptInstall } from "@/lib/pwa";
 
+const SNOOZE_KEY = "moonii:install-dismissed-at";
+const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** True while a "Not now" from the last 14 days is in force. */
+export function installSnoozed(now = Date.now()): boolean {
+  try {
+    const at = Number(globalThis.localStorage?.getItem(SNOOZE_KEY));
+    return Number.isFinite(at) && at > 0 && now - at < SNOOZE_MS;
+  } catch {
+    return false;
+  }
+}
+
+function snooze() {
+  try { globalThis.localStorage?.setItem(SNOOZE_KEY, String(Date.now())); } catch { /* private mode: hide for this visit only */ }
+}
+
 /**
- * First-open install steps (beta v1). Shown when moonii is opened in a phone
- * browser rather than from the home-screen icon. "Not now" hides it for this
- * visit; it comes back next time until moonii is installed.
+ * Install steps (beta v1). Shown in a phone browser (not from the home-screen
+ * icon), only once she is set up and using the app (`enabled`), never on the
+ * landing, sign-in or sign-up screens. It is a card at the bottom of the
+ * screen, not a blocking pop-up. "Not now" hides it for 14 days.
  */
-export default function InstallPrompt({ language }: { language: string }) {
+export default function InstallPrompt({ language, enabled = true }: { language: string; enabled?: boolean }) {
   const platform = installPlatform();
   const [visible, setVisible] = useState(false);
   const [canPrompt, setCanPrompt] = useState(canPromptInstall());
 
   useEffect(() => {
-    if (Platform.OS !== "web") return;
-    if (platform === "other" || isInstalled()) return;
-    setVisible(true);
-    return onInstallAvailabilityChange(() => {
+    if (Platform.OS !== "web" || !enabled) { setVisible(false); return; }
+    if (platform === "other" || isInstalled() || installSnoozed()) return;
+    const timer = setTimeout(() => setVisible(true), 1500);
+    const off = onInstallAvailabilityChange(() => {
       setCanPrompt(canPromptInstall());
       if (isInstalled()) setVisible(false);
     });
-  }, []);
+    return () => { clearTimeout(timer); off?.(); };
+  }, [enabled]);
+
+  const dismiss = () => { snooze(); setVisible(false); };
 
   if (!visible) return null;
   const steps: BetaLabel[] = platform === "ios"
@@ -31,8 +52,7 @@ export default function InstallPrompt({ language }: { language: string }) {
     : ["installAndroidStep1", "installAndroidStep2", "installAndroidStep3"];
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => setVisible(false)}>
-      <View style={styles.backdrop}>
+    <View pointerEvents="box-none" style={styles.backdrop}>
         <View testID="install-prompt" style={styles.sheet}>
           <ScrollView showsVerticalScrollIndicator={false}>
             <Image source={{ uri: "/icons/icon-192.png" }} style={styles.icon} />
@@ -51,19 +71,20 @@ export default function InstallPrompt({ language }: { language: string }) {
               </View>
             ))}
             <Text style={[styles.body, { marginTop: 6 }]}>{beta(language, "installAfter")}</Text>
-            <Pressable testID="install-not-now" accessibilityRole="button" onPress={() => setVisible(false)} style={styles.secondary}>
+            <Pressable testID="install-not-now" accessibilityRole="button" onPress={dismiss} style={styles.secondary}>
               <Text style={styles.secondaryText}>{beta(language, "notNow")}</Text>
             </Pressable>
           </ScrollView>
         </View>
-      </View>
-    </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.45)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: BRAND.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 24, paddingBottom: 32, maxHeight: "92%" },
+  // Not a pop-up: a card pinned to the bottom of the screen. The app behind
+  // stays usable; only the card itself takes taps.
+  backdrop: { position: "absolute", left: 0, right: 0, bottom: 74, zIndex: 50, alignItems: "center", paddingHorizontal: 10, paddingBottom: 10 },
+  sheet: { width: "100%", maxWidth: 480, backgroundColor: BRAND.cream, borderRadius: 24, padding: 20, paddingBottom: 18, maxHeight: 420, shadowColor: "#20141C", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -4 }, elevation: 12 },
   icon: { width: 72, height: 72, borderRadius: 18, alignSelf: "center", marginBottom: 12 },
   title: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 30, lineHeight: 36, color: BASE_THEME.dark, textAlign: "center" },
   body: { fontFamily: FONT_BODY, fontSize: 14, lineHeight: 21, color: BASE_THEME.dark, textAlign: "center", marginTop: 8, marginBottom: 10 },
